@@ -147,6 +147,10 @@ flights and Replays showed for each PR. Per-PR detail lives in
 
 ## Review rules
 
+The [28 November 2026 PR interaction review](PR_INTERACTION_REVIEW_2026-11-28.md)
+covers all 81 PRs on refresh5 topup1, with SITL evidence for three defects,
+source findings, and opportunities to simplify the stack.
+
 `PR_REVIEW_RULES.md` in this directory carries the local review rules that sit
 on top of the shared playbook: the refresh sweep for newly opened PRs (which
 feeds `prs.txt` and the README), the ../ardupilot-pr-analysis archive currency
