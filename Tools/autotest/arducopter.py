@@ -14581,6 +14581,10 @@ class AutoTestCopter(vehicle_test_suite.TestSuite):
                 self.set_parameter("EK3_PRIMARY", core_index)
                 wait_primary_core(core_index)
                 self.wait_statustext(pattern, regex=True, check_context=True, timeout=10)
+                # a fixed divisor goes straight to FSTRATE_DIV, not by way of the dynamic one's 800 Hz
+                if fstrate_enable == 3 and any(re.match(r".*rate set to (79[0-9]|80[0-9])Hz", m.text)
+                                               for m in self.context_collection('STATUSTEXT')):
+                    raise NotAchievedException("a fixed divisor was set by way of 800 Hz")
                 self.delay_sim_time(10, "the rate loop on gyro %u" % core_index)
             self.context_stop_collecting('STATUSTEXT')
 
