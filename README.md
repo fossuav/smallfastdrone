@@ -41,6 +41,7 @@ under review upstream, or work local to this repo with no PR yet.
 - Flow Lockout Recovered without the AGL KF, from the Terrain Estimate or Range Height (https://github.com/ArduPilot/ardupilot/pull/35307)
 - Flow Samples Averaged between EKF Measurements (https://github.com/ArduPilot/ardupilot/pull/35308)
 - A Landed Flow Lane's Velocity Variance Kept Honest, so It Cannot Lock Out on the Ground (https://github.com/ArduPilot/ardupilot/pull/35312)
+- Flow Aiding Starts Only on a Usable Flow Sample (https://github.com/ArduPilot/ardupilot/pull/35471)
 - Optical Flow Minimum Focus Altitude FLOW_ALT_MIN (https://github.com/ArduPilot/ardupilot/pull/35077) - **merged**; it replaces this branch's FLOW_HGT_MIN at the same parameter index, so a saved value carries over
 - Ground Zeros Held Off While the Range Finder Reads Airborne, as After a Re-arm in the Air (https://github.com/ArduPilot/ardupilot/pull/34292)
 - PX4Flow Frames Published from the Main Loop, not the I2C Thread (https://github.com/ArduPilot/ardupilot/pull/34783)
@@ -110,6 +111,7 @@ under review upstream, or work local to this repo with no PR yet.
 - Per-Loop Rate Modifiers for the Fast Rate Thread (https://github.com/ArduPilot/ardupilot/pull/34584) - **merged**
 - Log Every Filtered Gyro Sample with the Rate Thread (https://github.com/ArduPilot/ardupilot/pull/34601) - **merged**
 - SITL Gyro Rate Follows INS_GYRO_RATE, for testing (https://github.com/ArduPilot/ardupilot/pull/34642)
+- Fast Rate Loop Timed by the Gyro It Takes Samples From, across a Lane Switch (https://github.com/ArduPilot/ardupilot/pull/35472)
 - Take Off While Inverted without an Internal Error (https://github.com/ArduPilot/ardupilot/pull/35039) - **merged**
 - No False Missed-Take-off Internal Error with the Fast Rate Thread (https://github.com/ArduPilot/ardupilot/pull/34678)
 - INS_HNTC2 MODE and HMNCS No Longer Change across a Reboot (https://github.com/ArduPilot/ardupilot/pull/34251) - **in 4.7**

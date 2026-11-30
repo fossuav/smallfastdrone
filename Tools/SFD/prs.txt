@@ -85,6 +85,7 @@
 35307   # EKF3: recover a single-axis flow lockout without the AGL KF, from the terrain estimate or the range height (stacks on #35147); opened 2026-11-20
 35308   # EKF3: average the flow samples between measurements rather than keep one in 50 ms (on #33484's stack needs the quality fixup in REFRESH_NOTES); opened 2026-11-20
 35312   # EKF3: hold a landed flow lane's velocity variance at the stillness assumption (stacks on #35307; on the beta takeOffDetected is movedSinceArming and Pmut is P); opened 2026-11-20
+35471   # EKF3: start flow aiding only on a usable flow sample, not on any report (interaction review 2026-11-28; carries #33484's two SIM_FLOW_QUAL commits, which drop by patch-id); opened 2026-11-30
 33543   # AP_Param loaded defaults count
 33568   # Optical flow relative-aiding fallback on GPS loss
 34380   # EKF3: lift the flow height limit where flow nav carries on above it (#33568 relies on it for its fall back)
@@ -92,6 +93,7 @@
 33879   # FFT notch tune: persist the tracking mode and name the notch used
 34209   # EKF3: do not learn XY accel bias in unaided flight
 34642   # AP_InertialSensor: SITL gyro rate follows INS_GYRO_RATE (split out of #34208)
+35472   # Copter: time the fast rate loop by the gyro it takes samples from, across a lane switch (interaction review 2026-11-28; stacks on #34642); opened 2026-11-30
 34210   # Copter: advanced land failsafe (LAND_FS_OPTIONS bit 0)
 34678   # Copter: avoid a false missed-take-off internal error with the fast rate thread. Reworked 2026-11-11 (d4be1a090c gives the mode a loop to see the take-off); the beta has the earlier land detector version
 35119   # AP_SmartRTL: in-flight return point reset from Lua, with the smartrtl-reset.lua switch applet; set_home() also resets the path on the background thread. On 4.7 needs the AP_SCRIPTING_LUA_ENABLED post-merge fixup (REFRESH_NOTES)

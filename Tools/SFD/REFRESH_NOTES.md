@@ -26,8 +26,9 @@ reply exists") before acting on it.
   test commit; every test fails with its fix reverted.
   - Flow (`24e9c78bf4`, test `b1ed90e793`): `readyToUseOptFlow()` tests
     `flowValidMeaTime_ms`, the last usable sample, not
-    `flowMeaTime_ms`. Upstream master has the same line, so it is an
-    upstream fix, not tied to one stack PR. Users see: a sensor sending
+    `flowMeaTime_ms`. Upstream master has the same line, so it went up
+    as its own PR, #35471 (opened 2026-11-30, `98ba6b13d6`, with #33484's
+    two SIM_FLOW_QUAL commits). Users see: a sensor sending
     only quality 0 on the ground leaves no relative position, so a
     position mode will not arm. Fleet Replay (`--force-ekf3`, the 423
     cached files): 418 identical, the five that change are four logs;
@@ -37,10 +38,13 @@ reply exists") before acting on it.
   - Fast rate gyro (`52dd59dbd7`, `25b3e93d32`, `547a057d9a`, test
     `a2ec933cf0`): the rate thread is timed by the gyro the buffer is
     fed from, and on a lane switch keeps the attitude rate. Upstream
-    master has the bug; the test needs #34642's SITL gyro rates.
+    master has the bug; #35472 (opened 2026-11-30, `5b4aba7c08`) stacks
+    on #34642, whose SITL gyro rates the test needs.
   - Home (`fb8ed22eca`, test `9c3d11582d`): an in-air re-arm keeps
-    home. Reads #32768's `disarmed_in_air`, so it goes to #32768 or
-    stacks on it. SmartRTL still restarts its path at the re-arm. Not
+    home. Reads #32768's `disarmed_in_air`, so it went onto #32768
+    (`28920aa955`, pushed 2026-11-30 at Andy's word), with #32972
+    restacked on it (`5ed9099253`). SmartRTL still restarts its path at
+    the re-arm. Not
     taken: routing the fence and failsafe disarms past a stale
     `land_complete`, as RTL and LAND sit at ground idle there anyway.
   - Tests: 82 related Copter tests 81 of 82, EK3HardLandingRearm failing
