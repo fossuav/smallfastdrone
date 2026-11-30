@@ -388,7 +388,8 @@ void Copter::rate_controller_thread()
             // update the PID notch sample rate at 1Hz if we are
             // enabled at runtime
             last_notch_sample_ms = now_ms;
-            attitude_control->set_notch_sample_rate(1.0 / sensor_dt);
+            // the loop's rate, not the sample's: a lane switch may have just changed the divisor
+            attitude_control->set_notch_sample_rate(1.0f * gyro_rate_hz / rate_decimation);
 #ifdef RATE_LOOP_TIMING_DEBUG
             hal.console->printf("Sample rate %.1f, main loop %u, fast rate %u, med rate %u\n", 1.0 / sensor_dt,
                                  rates.main_loop_rate, rates.fast_logging_rate, rates.medium_logging_rate);
