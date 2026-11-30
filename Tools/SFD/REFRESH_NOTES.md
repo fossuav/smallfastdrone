@@ -17,6 +17,36 @@ reply exists") before acting on it.
 
 ## Current state
 
+- topup3 (2026-11-30, `SmallFastDrone-4.7.3-refresh5-topup3`, worktree
+  `../sfd-473-r5-t2`, on the beta at `c83f6a866b`), #35472's review
+  fixes, on top as the beta carries the PR's earlier commits; on the PR
+  they fold into its Copter and test commits. Promoted to
+  `SmallFastDrone-4.7-beta` the same day at Andy's word, a fast-forward;
+  the previous beta tip (`c83f6a866b`) is kept locally as
+  `SmallFastDrone-4.7-beta.7`. Unflown.
+  - `ca4daa75ba`, test `40dd6e60bb` (AP-Review): at a lane switch a
+    fixed divisor takes FSTRATE_DIV at once; before, a switch back to the
+    4 kHz gyro set the rates twice, by way of 800 Hz. The test for a
+    fixed divisor is now one named predicate, `fast_rate_divisor_fixed()`.
+  - `29ebec007c` (Codex cold read): the 1 Hz PID notch refresh takes
+    the loop's divisor, not the sample in hand's, so a refresh landing on
+    a switch cannot set the notch for the old divisor for a second.
+  - Not taken: tagging the queued samples with their gyro and divisor
+    (AP-Review should-fix). At most a few of the 8 are mistimed at a
+    switch; answered on the PR.
+  - Tests: RateThreadFollowsPrimaryGyroRate fails on topup2 with the new
+    check (760, 800, 4000 Hz) and passes here (760, 4000 Hz). The rate
+    thread set (SITLGyroRate, RateThreadPostFilterGyroLog, RateThreadTempCal,
+    ThrottleGainBoostRateThread, DynamicRpmNotchesRateThread,
+    CompassMotFastRate, EKF3PrimaryCoreSwitch) passes. Not the full SFD
+    set: the change is confined to the rate thread's lane switch and its
+    notch refresh, run on topup2's full pass.
+  - Boards (`.apj` md5, built from `29ebec007c`): SmallFastDronev1
+    `6eed5115` (35,548 bytes free), MicoAir743v2 `6fdc60ee` (228,664),
+    TBS_LUCID_H7 `c1bf92c1` (35,788), 16-32 bytes less than topup2.
+  - Changes users see: with a fixed fast rate divisor a lane switch sends
+    one "rate set to" message, not two.
+
 - topup2 (2026-11-30, `SmallFastDrone-4.7.3-refresh5-topup2`, worktree
   `../sfd-473-r5-t2`, on the beta at `93fbbda06d`), the three defects
   the 11-28 interaction review reproduced in SITL. Promoted to

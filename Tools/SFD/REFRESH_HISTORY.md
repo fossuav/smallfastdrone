@@ -7,6 +7,16 @@ lesson. The procedure, the standing fixups and the traps live in
 REFRESH_NOTES.md; if something here still needs doing, it belongs in that
 file's checklist, not here.
 
+## 2026-11-30 - 4.7.3 refresh5 topup3, #35472's review fixes, promoted
+
+AP-Review's first round on #35472 asked for a fixed divisor to be set
+once at a lane switch, rather than by way of the dynamic divisor's
+800 Hz, and Andy agreed; a Codex cold read of that fix found the 1 Hz
+notch refresh could take the divisor before a switch for a second. Both
+went onto the beta as commits on top and fold into the PR's own commits.
+The bot's other point, tagging queued samples with their gyro, was
+answered on the PR rather than taken: at most a few of 8 are mistimed.
+
 ## 2026-11-30 - 4.7.3 refresh5 topup2, the interaction review's three SITL defects, promoted
 
 Andy asked for the three defects the 11-28 interaction review reproduced
