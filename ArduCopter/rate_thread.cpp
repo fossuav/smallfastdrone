@@ -255,15 +255,19 @@ void Copter::rate_controller_thread()
 #endif
 
         // the samples come from the gyro the AHRS uses, and a lane switch can move that to a gyro sampling
-        // at another rate. Everything timed by the samples follows it. The new divisor keeps the attitude
-        // rate the loop ran at, within what the new gyro allows, and the rate checks below start from it;
-        // the sample in hand was taken with the divisor before it
+        // at another rate. Everything timed by the samples follows it. A fixed divisor is FSTRATE_DIV for the
+        // new gyro; a dynamic one keeps the attitude rate the loop ran at, within what the new gyro allows,
+        // and the rate checks below start from it. The sample in hand was taken with the divisor before it
         const uint8_t sample_decimation = rate_decimation;
         if (ins.get_rate_loop_gyro_instance() != rates.gyro_instance) {
-            const uint32_t old_rate_hz = MAX(ins.get_raw_gyro_rate_hz(rates.gyro_instance), 1U);
             const uint32_t new_rate_hz = ins.get_rate_loop_gyro_rate_hz();
             const uint32_t max_decimation = MAX(DIV_ROUND_INT(new_rate_hz, AP::scheduler().get_loop_rate_hz()), 1U);
-            rate_decimation = constrain_uint32(DIV_ROUND_INT(rate_decimation * new_rate_hz, old_rate_hz), 1, max_decimation);
+            if (fast_rate_divisor_fixed()) {
+                rate_decimation = constrain_int16(g2.att_decimation.get(), 1, max_decimation);
+            } else {
+                const uint32_t old_rate_hz = MAX(ins.get_raw_gyro_rate_hz(rates.gyro_instance), 1U);
+                rate_decimation = constrain_uint32(DIV_ROUND_INT(rate_decimation * new_rate_hz, old_rate_hz), 1, max_decimation);
+            }
             rate_controller_set_rates(rate_decimation, rates, false);
         }
         const uint16_t gyro_rate_hz = ins.get_raw_gyro_rate_hz(rates.gyro_instance);
@@ -398,9 +402,7 @@ void Copter::rate_controller_thread()
         }
 
         // Once armed, switch to the fast rate if configured to do so
-        if ((rate_decimation != target_rate_decimation || notify_fixed_rate_active)
-            && ((get_fast_rate_type() == FastRateType::FAST_RATE_FIXED_ARMED && motors->armed())
-                || get_fast_rate_type() == FastRateType::FAST_RATE_FIXED)) {
+        if ((rate_decimation != target_rate_decimation || notify_fixed_rate_active) && fast_rate_divisor_fixed()) {
             rate_decimation = target_rate_decimation;
             rate_controller_set_rates(rate_decimation, rates, false);
             notify_fixed_rate_active = false;

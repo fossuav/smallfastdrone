@@ -673,6 +673,11 @@ private:
     };
 
     FastRateType get_fast_rate_type() const { return FastRateType(g2.att_enable.get()); }
+    // true when the fast rate divisor is FSTRATE_DIV rather than set by the CPU load
+    bool fast_rate_divisor_fixed() const {
+        return get_fast_rate_type() == FastRateType::FAST_RATE_FIXED ||
+               (get_fast_rate_type() == FastRateType::FAST_RATE_FIXED_ARMED && motors->armed());
+    }
 
     // returns true if option is enabled for this vehicle
     bool option_is_enabled(FlightOption option) const {
