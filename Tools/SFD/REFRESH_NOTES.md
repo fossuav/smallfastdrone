@@ -17,6 +17,38 @@ reply exists") before acting on it.
 
 ## Current state
 
+- topup2 (2026-11-30, `SmallFastDrone-4.7.3-refresh5-topup2`, worktree
+  `../sfd-473-r5-t2`, on the beta at `93fbbda06d`), the three defects
+  the 11-28 interaction review reproduced in SITL. Not promoted, not
+  pushed, unflown. The three review rounds were squashed into their
+  commits the same day; the history before that is the local branch
+  `pre-squash/topup2-20261130-1117`. Each fix is a code commit and a
+  test commit; every test fails with its fix reverted.
+  - Flow (`24e9c78bf4`, test `b1ed90e793`): `readyToUseOptFlow()` tests
+    `flowValidMeaTime_ms`, the last usable sample, not
+    `flowMeaTime_ms`. Upstream master has the same line, so it is an
+    upstream fix, not tied to one stack PR. Users see: a sensor sending
+    only quality 0 on the ground leaves no relative position, so a
+    position mode will not arm. Fleet Replay (`--force-ekf3`, the 423
+    cached files): 418 identical, the five that change are four logs;
+    on the throw quad's log15 aiding starts 1.0 s later and the mean
+    velocity error to GPS through that throw falls 3.2 -> 2.5 and
+    3.1 -> 2.3 m/s, but core 0 carries up to 10 deg more yaw after it.
+  - Fast rate gyro (`52dd59dbd7`, `25b3e93d32`, `547a057d9a`, test
+    `a2ec933cf0`): the rate thread is timed by the gyro the buffer is
+    fed from, and on a lane switch keeps the attitude rate. Upstream
+    master has the bug; the test needs #34642's SITL gyro rates.
+  - Home (`fb8ed22eca`, test `9c3d11582d`): an in-air re-arm keeps
+    home. Reads #32768's `disarmed_in_air`, so it goes to #32768 or
+    stacks on it. SmartRTL still restarts its path at the re-arm. Not
+    taken: routing the fence and failsafe disarms past a stale
+    `land_complete`, as RTL and LAND sit at ground idle there anyway.
+  - Tests: 82 related Copter tests 81 of 82, EK3HardLandingRearm failing
+    once under load and 2 of 2 alone, on this build and the beta; the
+    rate-thread, re-arm and fence sets again after each review round.
+  - Not done: the review's other findings, and #35366's option 188 on
+    the CRSF menu.
+
 - topup1 (2026-11-27, `SmallFastDrone-4.7.3-refresh5-topup1`, a fast-forward
   over refresh5 and its promotion record), from AP-Review's round on the
   rebased heads. Unflown.
