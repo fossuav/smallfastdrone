@@ -19,18 +19,18 @@ reply exists") before acting on it.
 
 - topup2 (2026-11-30, `SmallFastDrone-4.7.3-refresh5-topup2`, worktree
   `../sfd-473-r5-t2`, on the beta at `93fbbda06d`), the three defects
-  the 11-28 interaction review reproduced in SITL. Not promoted, not
-  pushed, unflown. The three review rounds were squashed into their
-  commits the same day; the history before that is the local branch
-  `pre-squash/topup2-20261130-1117`. Each fix is a code commit and a
-  test commit; every test fails with its fix reverted.
+  the 11-28 interaction review reproduced in SITL. Promoted to
+  `SmallFastDrone-4.7-beta` the same day at Andy's word, a fast-forward;
+  the previous beta tip (`93fbbda06d`) is kept locally as
+  `SmallFastDrone-4.7-beta.6`. Unflown. The three review rounds were
+  squashed into their commits the same day; the history before that is
+  the local branch `pre-squash/topup2-20261130-1117`. Each fix is a code
+  commit and a test commit; every test fails with its fix reverted.
   - Flow (`24e9c78bf4`, test `b1ed90e793`): `readyToUseOptFlow()` tests
     `flowValidMeaTime_ms`, the last usable sample, not
     `flowMeaTime_ms`. Upstream master has the same line, so it went up
     as its own PR, #35471 (opened 2026-11-30, `98ba6b13d6`, with #33484's
-    two SIM_FLOW_QUAL commits). Users see: a sensor sending
-    only quality 0 on the ground leaves no relative position, so a
-    position mode will not arm. Fleet Replay (`--force-ekf3`, the 423
+    two SIM_FLOW_QUAL commits). Fleet Replay (`--force-ekf3`, the 423
     cached files): 418 identical, the five that change are four logs;
     on the throw quad's log15 aiding starts 1.0 s later and the mean
     velocity error to GPS through that throw falls 3.2 -> 2.5 and
@@ -44,12 +44,19 @@ reply exists") before acting on it.
     home. Reads #32768's `disarmed_in_air`, so it went onto #32768
     (`28920aa955`, pushed 2026-11-30 at Andy's word), with #32972
     restacked on it (`5ed9099253`). SmartRTL still restarts its path at
-    the re-arm. Not
-    taken: routing the fence and failsafe disarms past a stale
-    `land_complete`, as RTL and LAND sit at ground idle there anyway.
-  - Tests: 82 related Copter tests 81 of 82, EK3HardLandingRearm failing
-    once under load and 2 of 2 alone, on this build and the beta; the
-    rate-thread, re-arm and fence sets again after each review round.
+    the re-arm. Not taken: routing the fence and failsafe disarms past a
+    stale `land_complete`, as RTL and LAND sit at ground idle there anyway.
+  - Tests: full SFD set 168 of 168 in one run (topup1's 165 and the
+    three new tests). Before that, 82 related Copter tests 81 of 82,
+    EK3HardLandingRearm failing once under load and 2 of 2 alone on this
+    build and the beta.
+  - Boards (`.apj` md5, built from `e682a476bc`): SmallFastDronev1
+    `75d8b9e0` (35,580 bytes free), MicoAir743v2 `2ad84099` (228,680),
+    TBS_LUCID_H7 `630e91e9` (35,812), 176-240 bytes less than topup1.
+  - Changes users see: a flow sensor sending only quality 0 on the ground
+    leaves no relative position, so a position mode will not arm; after a
+    lane switch between gyros of different rates the fast rate loop runs
+    at the right timestep; re-arming after a mid-air disarm keeps home.
   - Not done: the review's other findings, and #35366's option 188 on
     the CRSF menu.
 

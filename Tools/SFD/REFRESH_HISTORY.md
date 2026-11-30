@@ -7,6 +7,23 @@ lesson. The procedure, the standing fixups and the traps live in
 REFRESH_NOTES.md; if something here still needs doing, it belongs in that
 file's checklist, not here.
 
+## 2026-11-30 - 4.7.3 refresh5 topup2, the interaction review's three SITL defects, promoted
+
+Andy asked for the three defects the 11-28 interaction review reproduced
+in SITL to be fixed: flow reports with no usable sample restarting
+relative aiding every 5 s, a lane switch between gyros of different rates
+leaving the fast rate loop on the first gyro's timestep, and a fence
+floor disarming a copter re-armed in the air, because the re-arm had
+moved home up to it. Each fix has a test that fails without it, and went
+through three review rounds before being squashed. The flow fix needed
+the compass off to show in SITL: with compass yaw the gyro bias check
+holds aiding off anyway. The flow fix went up as #35471 and the gyro fix
+as #35472, on #34642; the home fix went onto #32768, with #32972
+restacked on it. Not taken: routing the fence and failsafe disarms past a
+stale land_complete, as RTL and LAND sit at ground idle while it is set.
+The full SFD set passes and the fleet Replay changes five files; Andy
+promoted it the same day.
+
 ## 2026-11-27 - 4.7.3 refresh5 topup1, AP-Review's round on the rebased heads
 
 Andy asked for a topup with the PRs changed that afternoon in answer to
