@@ -10,6 +10,59 @@ Every log is flown with `LOG_REPLAY 1` and `LOG_DISARMED 2` and replayed;
 the A/B baselines are Replays of the same log with the PR's change removed.
 
 
+## 2026-12-05: SFD-O4 log114, GPS acro on topup4 with the old compass compensation
+
+Build `69aede65` (topup4's code, `d3425c87`, plus notes), boot 764, the
+first flight of beta4 or later on any airframe. Core 0 (GPS) primary
+throughout. ACRO take-off at 97.1 s, 248 s of acro to 31.9 m above take-off
+and 22.2 m/s (median 15.1), 38 % of it past 45 deg of tilt, then 22 s of
+Loiter on GPS to land at 367.6 s and a switch disarm 0.2 s later. Replays
+to float rounding through topup4's Replay (9.5e-7 m/s, 7.6 um). No internal
+error, no failsafe, no clip, VibeZ p95 10.4 and 10.8, ESC.Err at most
+0.24 %, current p95 29 A and peak 64 A, CPU load at most 37 %.
+
+The card's SFD-O4 setup was not done: the compass is not recalibrated,
+`COMPASS_MOT` is still -2.90, -1.37, 2.07, `EK3_HGT_I_GATE` still 1000, and
+RC7 still `RCx_OPTION` 90.
+
+- Flow lane against the GPS lane in acro: median 1.17 m/s, p95 4.30, max
+  7.11; yaw p95 6.8 deg, max 16.9; in the Loiter at most 1.60 m/s; 42.6 m
+  apart at landing. As logs 94-96, and unlike log113 (median 3.5, p95 11.1,
+  max 21.8, yaw 22-38 deg off): there was no "ground mag anomaly" this time.
+  Its worst seconds were at 15-20 m and 45-60 deg of tilt. Core 1 was in
+  relative aiding from 2.1 s on the ground to the end: XKF7.FVC never
+  stepped, no lockout reset, no aiding stop, and one "flow recovery
+  deferred, range stale" at 223.9 s, 24 m up. The range finder read 50 % of
+  the acro; its gaps were all above its 15 m limit.
+- GPS lane against GPS in acro: median 0.38 m/s, p95 1.34, max 3.53, the
+  timing between the two included.
+- #34456 in flight: RC7 went to set 2 at 310.6 s and back, "EKF Source Set 2
+  refused" and "EKF Source Set 1 refused", and the primary stayed core 0
+  (`XKF4.PI` 0 throughout). The refusal works; choosing the lane needs
+  option 188, as the card says.
+- The compass repeats the 11-23 fit. At body rates under 15-60 deg/s the
+  field with the compensation taken out follows current at +0.35 to +0.75,
+  0 to -0.35 and -0.23 to -0.54 mG/A (11-23's median over 18 flights: +0.69,
+  -0.04, -0.23). As flown its error is a median 30, 55 and 100 mG at 0-10,
+  10-25 and 25-40 A; without the compensation 10-17, 11-16 and 13-29 mG.
+  The heading against core 0 as flown runs -0.69 deg/A, a mean -13 deg at
+  25-40 A; without the compensation +0.08 deg/A. A fit over every sample
+  gives X +2.46 mG/A with a 52 mG residual: the compass is timed against
+  fast rotation there, so the fit takes slow rates only.
+- The origin took the GPS altitude at 36.9 s, 1.11 m below the GPS at
+  arming, so the arm reset started the flight at -1.11 m, as on logs 84, 90,
+  95 and 96.
+- Z bias: core 0 held -0.090 through the acro (`ACC_ZBIAS_LEARN` 10), core
+  1 -0.087 to -0.080.
+- Not exercised: a lane switch (#35472), option 188 (#35366, not set up),
+  a re-arm in the air (#32768), the landed hold (#35312; disarmed 0.2 s
+  after land complete), and a flow start in flight (#35147).
+
+Next on SFD-O4 is still the card's: recalibrate, `COMPASS_MOT` -0.69, 0.04,
+0.23, `EK3_HGT_I_GATE` 500, RC7 to 188, and a GPS acro with high-current
+passes whose fit should then read near zero.
+
+
 ## 2026-11-25: a customer's flow quad on `b81f2132`, a throw and a 10 Hz buzz in VALT
 
 A customer's TBS_LUCID_H7 flow quad, one IMU, on the 11-12 beta

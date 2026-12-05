@@ -17,8 +17,10 @@ overwrites them, so check the md5 before loading, and rebuild from
 | T25, T25 RED, TD25 | MicoAir743v2 | `4cecbc7e` | 228,672 |
 | Throw quad | TBS_LUCID_H7 | `9a959ae1` | 35,724 |
 
-**Nothing has flown beta4 or later.** SFD-O4 last flew beta3 (logs 110-113,
-build `b9b81e77`; see its section below). No other airframe has flown 4.7.3:
+**SFD-O4 has flown this code once** (log114, 2026-12-05, build `69aede65`,
+which is `d3425c87` plus notes): a GPS acro without its setup below. Before
+that it flew beta3 (logs 110-113, build `b9b81e77`). No other airframe has
+flown 4.7.3:
 the throw quad last flew refresh16 topup1, TD25 `b81f2132`, T25 RED refresh17
 topup1.
 
@@ -136,12 +138,15 @@ Next: recalibrate the compass, then set `COMPASS_MOT_X/Y/Z` to -0.69, 0.04,
 `EK3_HGT_I_GATE` back to its default of 500 from 1000 (`FLIGHT_VALIDATION.md`,
 2026-11-23). Fly it on source set 1 first, with some high-current passes, and
 the fit on that log should read near zero. The bench checks below are still to
-do.
+do. log114 flew the GPS acro with none of this set, and its fit says the same
+again: as flown the compass is about 100 mG out at 25-40 A, against 13-29 mG
+with the compensation taken out (`FLIGHT_VALIDATION.md`, 2026-12-05).
 
 From beta4 (refresh3) a source set switch no longer moves the lane: with
 `EK3_SRC_OPTIONS` 8 each core runs its own set, and #34456 now refuses a
 selection there (the switch reports it failed). Pick the lane with #35366's
-switch instead: set the switch that used to select the source set to
+switch instead: set the switch that used to select the source set (RC7,
+still 90 on log114, where both of its selections were refused) to
 `RCx_OPTION` 188. Since topup4 its positions name IMUs: low, middle and high
 make primary the core on IMU0, IMU1 and IMU2. With `EK3_IMU_MASK` at its
 default of 3 that is core 0, core 1, and refused, as on beta4 to topup3;
