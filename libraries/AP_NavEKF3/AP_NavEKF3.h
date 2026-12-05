@@ -376,6 +376,9 @@ public:
     // set EK3_PRIMARY, the core preferred as primary, without saving it, given whether the vehicle is armed now; false if refused
     bool setPrimaryCore(uint8_t core_index, bool armed);
 
+    // prefer as primary the core on IMU imu_index without saving it, given whether the vehicle is armed now; false if refused
+    bool setPrimaryIMU(uint8_t imu_index, bool armed);
+
     // write EKF information to on-board logs
     void Log_Write();
 
