@@ -80,7 +80,7 @@ under review upstream, or work local to this repo with no PR yet.
 - No XY Accel Bias Learning in Unaided Flight (https://github.com/ArduPilot/ardupilot/pull/34209)
 - Log XKF5 and XKFA for Every Core (https://github.com/ArduPilot/ardupilot/pull/34363)
 - Source Set Selection Refused Where Each Lane Runs Its Own Set (https://github.com/ArduPilot/ardupilot/pull/34456) - **merged**
-- RC Switch Selects the EKF Primary Core, RCx_OPTION 188 (https://github.com/ArduPilot/ardupilot/pull/35366)
+- RC Switch Selects the IMU of the EKF Primary Core, RCx_OPTION 188 (https://github.com/ArduPilot/ardupilot/pull/35366)
 - OSD Status of Each EKF3 Core (https://github.com/ArduPilot/ardupilot/pull/34543)
 - Flow Lockout Resets on the OSD, Optional Reset Messages (https://github.com/ArduPilot/ardupilot/pull/34630)
 - Flow Velocity Set When Relative Aiding Starts in Flight (https://github.com/ArduPilot/ardupilot/pull/35147)
@@ -280,7 +280,7 @@ Bigger diffs and new parameters; these want the small fixes out of the way first
 4. #32270 Copter: add VALT velocity alt-hold flight mode - 18 files - AI: request changes (10-13)
 5. #31216 AP_HAL_ChibiOS: iFlight Borg H7 - 8 files, changes requested by Hwurzburg - AI: accept (11-02)
 6. #31770 AP_Bootloader: add DFU mode via STM32 system bootloader - 5 files, changes requested by tpwrules - AI: request changes, stale since 09-12
-7. #35366 RC_Channel: add an aux function to select the EKF primary core - 4 commits, the lane selection #34456 used to make - no AI review yet
+7. #35366 RC_Channel: add an aux function to select the EKF primary IMU - 4 commits, the lane selection #34456 used to make, by the IMU the lane runs on since 11-30 - no AI review yet
 
 #33366 (robertlong13's true CPU load) is carried here but is not ours to sequence.
 
