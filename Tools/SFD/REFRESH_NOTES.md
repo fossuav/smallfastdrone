@@ -17,6 +17,63 @@ reply exists") before acting on it.
 
 ## Current state
 
+- topup4 (2026-12-05, `SmallFastDrone-4.7.3-refresh5-topup4`, worktree
+  `../sfd-473-r5-t2`, on the beta at `8a3f12d706`), #35366's rework of
+  2026-11-30 (`864528982c`, pushed after topup3 was promoted): option 188
+  selects the IMU of the primary core rather than a core index. On top,
+  as the beta carries the PR's 11-24 commits; the next refresh takes the
+  PR head and drops all six. Promoted to `SmallFastDrone-4.7-beta` the
+  same day at Andy's word, a fast-forward; the previous beta tip
+  (`8a3f12d706`) is kept locally as `SmallFastDrone-4.7-beta.8`. Not
+  pushed. Unflown.
+  - `f13ed5b33b`, `33553b5e58` and `994b07c691` add `setPrimaryIMU()`,
+    the AHRS call and the switch; `74247e8205` and `76a1fa7e4a` remove the
+    core index versions once nothing calls them; test `d3425c874c`,
+    EKF3PrimaryIMUSwitch in place of EKF3PrimaryCoreSwitch. The code is
+    the PR's line for line but for this branch's `EKF3` accessor, and the
+    test the PR's but for 4.7's `util.build_SITL()` in place of
+    `build_replay()` (both in "Post-merge fixups").
+  - Low, middle and high select IMU0, IMU1 and IMU2, and core i runs on
+    the i-th IMU set in EK3_IMU_MASK, so with every IMU in the mask, as by
+    default, the switch picks the same core as before. An IMU no core runs
+    on is refused. The change is logged after the end of the frame whose
+    update ran without it, so Replay switches on the same update as the
+    vehicle; before, Replay's primary core differed at each switch.
+  - Tests: EKF3PrimaryIMUSwitch passes (EK3_PRIMARY logged 1, 0, 1, none
+    inside a frame; Replay's XKF1-5 and XKFS match on 1242 of 1242), and
+    fails with `dal.end_frame()` taken out ("logged before the end of the
+    frame: [1, 0, 1]"). EKF3SRCPerCore, EKF3SRCPerCoreSelection,
+    test_EKF3_option_disable_lane_switch and
+    BaroDriftClearedOnSecondaryCore pass. `check_param_tables.py` clean;
+    `check_test_api.py` reports only three missing scripts in tests this
+    topup does not touch; `check_suite_load.py` against topup3 shows the
+    rename alone. Copter builds at each code commit, plane at the tip.
+  - Replay of the cached fleet not run: the changed code runs only from
+    the RC switch, which Replay never calls, and Replay takes EK3_PRIMARY
+    from the log's PARM messages as before.
+  - Boards (`.apj` md5, built from `d3425c874c`, `SmallFastDrone
+    V4.7.3-beta6 (d3425c87)`): SmallFastDronev1 `688695e7` (35,484 bytes
+    free), MicoAir743v2 `4cecbc7e` (228,672), TBS_LUCID_H7 `9a959ae1`
+    (35,724), 64 bytes less than topup3 on the LUCID boards, 8 more on
+    the MicoAir.
+  - Changes users see: the option 188 switch reports "EKF primary IMU1"
+    rather than "EKF primary core 1", its positions name IMUs, and an IMU
+    outside EK3_IMU_MASK is refused. With the default mask a switch
+    already set up selects the cores it did.
+  - The PR's title and description still describe cores; the replacement
+    is drafted in `../ardupilot-pr-analysis/35366/README.md`, not posted.
+    The PR has had no AI review. No branch in this clone holds the
+    rework.
+  - The sweep that found it (2026-12-05): of the 12 PRs that moved since
+    refresh5's lock, the other 11 are on the beta from topups 1 to 3, the
+    code line for line. Nothing in prs.txt merged or closed, and no
+    maintainer split or replacement was posted. Still open: #35472's
+    11-30 19:06 AP-Review minor (a lane switch landing between the rate
+    check and the CPU-high branch sets the new gyro to the old one's
+    divisor), unanswered; 20 open PRs of Andy's in neither prs.txt nor
+    the README, untriaged; 4.7's 21 CRSF and OSD parameter menu commits
+    since the base, not taken.
+
 - topup3 (2026-11-30, `SmallFastDrone-4.7.3-refresh5-topup3`, worktree
   `../sfd-473-r5-t2`, on the beta at `c83f6a866b`), #35472's review
   fixes, on top as the beta carries the PR's earlier commits; on the PR
@@ -2595,6 +2652,11 @@ AltHold guard on 4.7`, `Copter: keep the shipped ParametersG2 indices`,
   Commit `AP_SmartRTL: adapt #35119's reset define to 4.7's
   AP_SCRIPTING_ENABLED` (`28e67aa404` on topup5). Drop it once the base
   carries master's rename.
+- **build_replay** - #35366's EKF3PrimaryIMUSwitch builds Replay with
+  master's `self.build_replay()`; 4.7's harness has none. Use
+  `util.build_SITL('tool/Replay', clean=False, configure=False)`, as the
+  beta's other Replay tests do (topup4, `d3425c874c`). `check_test_api.py`
+  flags it.
 - **send_set_parameter add_to_context** - #33585's brief-return leg puts
   SIM_SONAR_SCALE in the test context with master's
   `send_set_parameter(..., add_to_context=True)`; 4.7's has no such keyword.
@@ -2644,9 +2706,10 @@ AltHold guard on 4.7`, `Copter: keep the shipped ParametersG2 indices`,
   accel bias PRs`).
 - **More `ekf3.EKF3`** - #32514's `has_horiz_pos_vel_source()` and #34543's
   `get_ekf_lane_status()` (`AP_AHRS: adapt #32514 and #34543 to 4.7's EKF
-  accessors`), and #35366's `set_ekf_primary_core()` (`AP_AHRS: adapt
-  #35366 to 4.7's EKF accessors`, refresh3). Fold into the AP_AHRS fixup
-  next time.
+  accessors`), and #35366's `set_primary_imu_for_configured_backend()`
+  (`AP_AHRS: adapt #35366 to 4.7's EKF accessors`, refresh3, when it was
+  `set_ekf_primary_core()`; topup4 made the same change by hand to the
+  renamed function). Fold into the AP_AHRS fixup next time.
 - **#33507 on 4.7's feature header and build options** - its AGL KF guard
   commits meet 4.7's `AP_NavEKF3_feature.h`, which has no `AP_GPS_config.h`
   include or `EK3_FEATURE_MOVING_BASELINE` (master's): take only the range

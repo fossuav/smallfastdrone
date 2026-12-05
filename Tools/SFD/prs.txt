@@ -78,7 +78,7 @@
 34933   # EKF3: keep the covariance consistent for states the flow mask leaves out (fixes #34932, a regression from #33498; a T25 hand launch lost baro fusion)
 33507   # AGL KF accel-Z bias estimation
 34457   # AGL KF: clear the velocity when the height rests on its floor (#33507 is stacked on it and carries all twelve of its commits, same SHAs; git cherry drops the duplicates)
-35366   # RC_Channel: RCx_OPTION 188 EKF Primary Core, EK3_PRIMARY from a switch (in flight with EK3_OPTIONS bit 1); split from #34456 at rishabsingh3003's suggestion; opened 2026-11-24
+35366   # RC_Channel: RCx_OPTION 188 EKF Primary IMU, EK3_PRIMARY set to the core on the IMU a switch picks (in flight with EK3_OPTIONS bit 1); split from #34456 at rishabsingh3003's suggestion; opened 2026-11-24, reworked from a core index to an IMU 2026-11-30 (topup4)
 34543   # AP_OSD: show the status of each EKF3 core (pairs with #34456)
 34630   # EKF3: show flow lockout resets on the OSD and make their messages optional (stacks on #33484 and #34543)
 35147   # EKF3: set the flow velocity when relative aiding starts in flight (refresh15 topup1's dc7b9c66f2; stacks on #34630; five unflown review fixes on top)

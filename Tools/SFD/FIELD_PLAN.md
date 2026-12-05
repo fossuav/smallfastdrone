@@ -1,26 +1,55 @@
-# SFD flight card: 4.7.3-beta3 (refresh2), 2026-11-23
+# SFD flight card: 4.7.3-beta6 (refresh5 topup4), 2026-12-05
 
 The flights still to fly, in order. Results go in `FLIGHT_VALIDATION.md`;
 earlier cards are in git history.
 
 ## Firmware
 
-`SmallFastDrone V4.7.3-beta3 (f0f3296b)`, built 2026-11-23 from `f0f3296bd9`:
-`bf6cae79aa`'s code with the `BETA` firmware type that refresh2 dropped. Later
-commits on the beta add only notes. Files are in
-`../sfd-473-r2/build/<board>/bin/arducopter.apj`. That worktree's branch is still
-at `bf6cae79aa`, so build from `f0f3296bd9` or later if these are rebuilt.
+`SmallFastDrone V4.7.3-beta6 (d3425c87)`, built 2026-12-05 from `d3425c874c`
+(refresh5 topup4). Later commits on the beta add only notes. Files are in
+this checkout's `build/<board>/bin/arducopter.apj`. The next board build here
+overwrites them, so check the md5 before loading, and rebuild from
+`d3425c874c` or later if it differs.
 
 | Airframe | Board | `.apj` md5 | Flash free |
 |---|---|---|---|
-| SFD-O4 | SmallFastDronev1 | `5f229c0e` | 36,492 |
-| T25, T25 RED, TD25 | MicoAir743v2 | `64bb74fb` | 230,016 |
-| Throw quad | TBS_LUCID_H7 | `83007450` | 36,732 |
+| SFD-O4 | SmallFastDronev1 | `688695e7` | 35,484 |
+| T25, T25 RED, TD25 | MicoAir743v2 | `4cecbc7e` | 228,672 |
+| Throw quad | TBS_LUCID_H7 | `9a959ae1` | 35,724 |
 
-**SFD-O4 has flown this code** (logs 110-113, build `b9b81e77`, which is
-`bf6cae79` plus notes, without the `BETA` type; see its section below). **No other airframe has
-flown 4.7.3.** Their last flights: the throw quad on refresh16 topup1, TD25
-on `b81f2132`, T25 RED on refresh17 topup1. New to them:
+**Nothing has flown beta4 or later.** SFD-O4 last flew beta3 (logs 110-113,
+build `b9b81e77`; see its section below). No other airframe has flown 4.7.3:
+the throw quad last flew refresh16 topup1, TD25 `b81f2132`, T25 RED refresh17
+topup1.
+
+New since beta3, to every airframe:
+
+- #35312: the landed hold compares the range finder's reading at the sensor
+  with `RNGFND1_GNDCLR`, so it now runs where the range finder sits more than
+  0.1 m below the IMU. F3 and F4 apply to every airframe.
+- #35471: flow aiding starts only on a usable flow sample. A flow sensor that
+  reports quality 0 on the ground gives no relative position, so a position
+  mode will not arm.
+- #32768: re-arming after a disarm in the air keeps home, and with it the
+  fence floor.
+- #35366: the `RCx_OPTION` 188 switch picks the IMU of the EKF primary core
+  (SFD-O4, below).
+- #34456: with `EK3_SRC_OPTIONS` bit 3 a source set switch is refused rather
+  than moving the lane.
+- #35147: a flow loss straight after relative aiding starts in flight times
+  out 5 s after the start, not later by however long a toss kept the flow
+  tilted out.
+- #35347, in place of #32768's and #35146's own fixes: when aiding stops on a
+  set with no horizontal source, the height is reset to the baro again.
+- #35472: the fast rate loop is timed by the gyro it takes samples from, which
+  matters only after a lane switch between gyros of different rates.
+- #35307 defers a flow recovery once per reason, #35308 averages the Z body
+  rate with the flow, and #33507 and #34457 learn no AGL KF bias on the
+  ground.
+- 4.7: GPS PPP fix handling, serial passthrough locking, and a Lua
+  divide-by-zero guard.
+
+Also new to every airframe but SFD-O4, which flew them on beta3:
 
 - #35105: a landed Copter counts as on the ground while armed.
 - #35312: while landed and armed, the flow lane's velocity variance is held
@@ -33,12 +62,9 @@ on `b81f2132`, T25 RED on refresh17 topup1. New to them:
   a sensor faster than 20 Hz.
 - #34292 re-scoped, #32768's any-core datum reset, #34942's rest check.
 
-Not in this build: the review fixes to #35307 and #35312 on local
-`fy/35312`. Their validation has not finished, so do not fly them.
-
 ## Before the first flight, every airframe
 
-1. The GCS shows `SmallFastDrone V4.7.3-beta3 (bf6cae79)`.
+1. The GCS shows `SmallFastDrone V4.7.3-beta6 (d3425c87)`.
 2. `LOG_REPLAY` 1, `LOG_DISARMED` 2, STABILIZE on a switch.
 3. **`FLOW_ALT_MIN`.** It keeps the old `FLOW_HGT_MIN` value but means
    something stronger: below it the flow is **not fused at all** once the
@@ -47,9 +73,10 @@ Not in this build: the review fixes to #35307 and #35312 on local
    T25 RED's 0.08 is fine. Anything near hover height will cost flow aiding.
 4. **`LOIT_OPTIONS`.** 4.7.3 changed the default from 1 to 0. A board that
    never set it has lost coordinated turns; set 1 to keep them.
-5. **Range finder mount.** If `RNGFND1_POS_Z` minus `INS_POS1_Z` is over
-   0.1 m, the landed hold does not run on this build. That airframe behaves
-   as beta2 did on the ground: skip F3 and F4 and disarm promptly.
+5. **A position mode that will not arm on flow.** With the flow lane primary,
+   a sensor that reports quality 0 on the ground now starts no flow aiding
+   (#35471), so LOITER refuses to arm for want of a position. Check the flow
+   quality on the OSD or in `OF.Qual`; over texture it should arm as before.
 6. **Flow resets are silent.** `EK3_OPTIONS` 92 and 94 include bit 6, so no
    "flow vel reset" message appears. See them as a flashing flow arrow on
    the OSD and as steps in `XKF7.FVC`. Deferrals still print.
@@ -115,8 +142,12 @@ From beta4 (refresh3) a source set switch no longer moves the lane: with
 `EK3_SRC_OPTIONS` 8 each core runs its own set, and #34456 now refuses a
 selection there (the switch reports it failed). Pick the lane with #35366's
 switch instead: set the switch that used to select the source set to
-`RCx_OPTION` 188 (low, middle, high: cores 0, 1, 2). In flight it needs
-`EK3_OPTIONS` bit 1, which 94 has.
+`RCx_OPTION` 188. Since topup4 its positions name IMUs: low, middle and high
+make primary the core on IMU0, IMU1 and IMU2. With `EK3_IMU_MASK` at its
+default of 3 that is core 0, core 1, and refused, as on beta4 to topup3;
+only the messages changed, to "EKF primary IMU0", "EKF primary IMU1" and
+"EKF3 has no core on IMU2". In flight it needs `EK3_OPTIONS` bit 1, which
+94 has.
 
 ### Bench, props off
 
@@ -124,8 +155,9 @@ switch instead: set the switch that used to select the source set to
    lane uses no GPS, so here only with core 1, the flow lane, primary. Pass:
    - disarmed with core 0 primary: slow blue flash before the GPS is in use,
      slow green once it is;
-   - core 1 made primary with the `RCx_OPTION` 188 switch while disarmed, once
-     the flow lane has relative aiding: green, blue, dark, repeating;
+   - core 1 made primary with the `RCx_OPTION` 188 switch in the middle
+     ("EKF primary IMU1") while disarmed, once the flow lane has relative
+     aiding: green, blue, dark, repeating;
    - armed with core 1 primary: solid green. Solid blue means the position
      was not seen.
 2. #32401, a pending arm on the switch. Flip the arm switch while a pre-arm
@@ -145,6 +177,11 @@ switch instead: set the switch that used to select the source set to
    cover the flow sensor. Pass: the lane strength reads below 50 and
    flashes. Restore `EK3_FLOW_QMIN` 40. Since #35307 the floor also shows
    with `EK3_OPTIONS` bit 3 clear, so the old 86 check no longer applies.
+5. #35366, the switch disarmed. Pass: low, middle and high print "EKF
+   primary IMU0", "EKF primary IMU1" and "EKF3 has no core on IMU2"; the
+   primary core (`XKF4.PI` in the log) follows the first two and stays
+   where it was on the third. End with the switch where you mean to take
+   off.
 
 ## T25 and T25 RED
 
@@ -195,7 +232,9 @@ First throw into VALT, high and over grass: switch to THROW straight from a
 GPS flight, arm, and throw within about 10 s. Pass: "EKF3 IMU0 stopped
 aiding" at the switch; "Throw height achieved" or "lost position", never
 "good position", before "EKF3 IMU0 fusing optical flow"; and an `XKF7.FVC`
-step on the flow lane once the flow starts.
+step on the flow lane once the flow starts. New since its last flight: when
+aiding stops at the switch the height is reset to the baro again (#35347),
+so note any height step there.
 
 Then into Loiter (`THROW_NEXTMODE` 5). Pass:
 
@@ -216,6 +255,10 @@ Data for up to 1.5 s, so check the ARK Flow MR's range mode settings.
 - #31005, a fence floor breach at zero throttle flying the RTL. Do not
   provoke it.
 - #35039, a take-off from inverted. Do not provoke it.
+- #32768's home kept over a re-arm in the air: it needs a disarm in flight.
+  Do not provoke it.
+- #35472's timing across a lane switch: it changes nothing unless the two
+  IMUs' gyros run at different rates.
 - #33585's terrain-database anchor: SFD-O4's `EK3_OPTIONS` 94 has bit 2,
   which bypasses it.
 - #35307's recovery without the AGL KF: it does not run with `EK3_OPTIONS`
