@@ -61,7 +61,8 @@ reply exists") before acting on it.
     outside EK3_IMU_MASK is refused. With the default mask a switch
     already set up selects the cores it did.
   - The PR's title and description still describe cores; the replacement
-    is drafted in `../ardupilot-pr-analysis/35366/README.md`, not posted.
+    is drafted in `../ardupilot-pr-analysis/35366/pr-description-draft.md`,
+    not posted.
     The PR has had no AI review. No branch in this clone holds the
     rework.
   - The sweep that found it (2026-12-05): of the 12 PRs that moved since
