@@ -3589,6 +3589,18 @@ bool AP_AHRS::set_primary_core_for_configured_backend(uint8_t core_index)
     }
     return EKF3.setPrimaryCore(core_index, hal.util->get_soft_armed());
 }
+
+// prefer as primary the configured EKF's core on IMU imu_index, without saving it. Only EKF3
+// offers it, so with another estimator configured nothing is set and this returns false. Each
+// refusal says why
+bool AP_AHRS::set_primary_imu_for_configured_backend(uint8_t imu_index)
+{
+    if (configured_ekf_type() != EKFType::THREE) {
+        GCS_SEND_TEXT(MAV_SEVERITY_WARNING, "EKF primary IMU needs EKF3");
+        return false;
+    }
+    return EKF3.setPrimaryIMU(imu_index, hal.util->get_soft_armed());
+}
 #endif  // AP_AHRS_NAVEKF3_ENABLED
 
 //returns active source set used, 0=primary, 1=secondary, 2=tertiary

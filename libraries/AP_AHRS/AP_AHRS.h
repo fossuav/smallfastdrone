@@ -452,6 +452,8 @@ public:
 #if AP_AHRS_NAVEKF3_ENABLED
     // set the configured EKF's preferred primary core without saving it, returning false if refused
     bool set_primary_core_for_configured_backend(uint8_t core_index);
+    // prefer as primary the configured EKF's core on IMU imu_index without saving it, returning false if refused
+    bool set_primary_imu_for_configured_backend(uint8_t imu_index);
 #endif
 
     //returns index of active source set used, 0=primary, 1=secondary, 2=tertiary
