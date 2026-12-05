@@ -3579,17 +3579,6 @@ bool AP_AHRS::set_posvelyaw_source_set(AP_NavEKF_Source::SourceSetSelection sour
 }
 
 #if AP_AHRS_NAVEKF3_ENABLED
-// set the configured EKF's preferred primary core without saving it. Only EKF3 offers it, so
-// with another estimator configured nothing is set and this returns false. Each refusal says why
-bool AP_AHRS::set_primary_core_for_configured_backend(uint8_t core_index)
-{
-    if (configured_ekf_type() != EKFType::THREE) {
-        GCS_SEND_TEXT(MAV_SEVERITY_WARNING, "EKF primary core needs EKF3");
-        return false;
-    }
-    return EKF3.setPrimaryCore(core_index, hal.util->get_soft_armed());
-}
-
 // prefer as primary the configured EKF's core on IMU imu_index, without saving it. Only EKF3
 // offers it, so with another estimator configured nothing is set and this returns false. Each
 // refusal says why
