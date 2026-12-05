@@ -10,6 +10,43 @@ Every log is flown with `LOG_REPLAY 1` and `LOG_DISARMED 2` and replayed;
 the A/B baselines are Replays of the same log with the PR's change removed.
 
 
+## 2026-12-05: squash audit of SFD-O4 log114
+
+Which commits on top of Andy's PRs log114 ran, and so may fold into the
+commit they fix (rule as on 10-31, 11-07 and 11-13). The first audit since
+11-13, so it covers the commits authored since then whose paths a GPS acro
+on this airframe can reach. Evidence is Replay of the as-flown build
+(`69aede6522`) with the one commit reverted at the tip, by `git revert` or,
+where that conflicts, by hand; "acted" means a re-run core or an EKF3
+message differs.
+
+| PR | Acted on log114 | Fold |
+|---|---|---|
+| #35308 | the averaging (`e9ceac93ec`): core 1 differs from take-off, up to 2.0 m/s, 21 m and 8 m of AGL KF height; the Z rate over the same samples (`1361a2f678`): core 1 within 3 mm/s and 2 cm | `1361a2f678` into `e9ceac93ec`, both now flown, and `ed842aef96` into `c25c9811aa` (test); 4 to 2, nothing stacked on it |
+| #33484 | the restart after a spell no axis could pass (`14b992c7ca`, which replaced the dip-only `3eca060946`): without it three more lockouts are detected after tilt spells, each "flow recovery deferred, range stale" above the range finder; no state changes, as each would have been deferred | `3eca060946` and `14b992c7ca` into the recovery commit `3838e6a196`, their tests into `59cdee1b11`, at the next restack: it moves #34630, #35147, #35307 and #35312 |
+
+Ran with no difference, so not flown by this flight: #33484's new range
+reading (`3e9dde14e1`) and steady-range copy (`8bc7c75b9e`); #33507's
+on-ground bias gate (`2b3d2c0145`; the ground readings sit at the floor
+here, which already closes it); #35312's range at the sensor
+(`b45ce44760`; no mount offset); #34942's rest re-check (`641c394960`);
+#33585 and #34380's range finder height commits (`0f3232f01e`,
+`4971a50829`, `f30e5ba492`, `e112f31ab8`); #34292's airborne range hold
+(`d553bea4b5`); #35307's per-reason deferral timers (`a7a3a33b5b`, one
+deferral only). Not replayable here: #34380's flow height limit under
+range finder height (`21da65de1d`, a control limit, and the flow lane was
+never primary) and #34942's armed height check (`1090e8f050`, a pre-arm
+check; no height refusal in the log). Not run: #35147's aiding start set,
+#32768's in-air re-arm, #35366's switch.
+
+#35308's averaging, measured as the flow lane against the GPS lane over
+the acro: median 1.17 m/s with it and without, p95 4.30 against 4.12, max
+7.11 against 6.73, yaw p95 6.75 against 5.49 deg. One flight of an acro
+whose cores diverge once they differ, so no verdict on the averaging,
+which the PR's fleet Replay found better on 270 lanes and worse on 79; it
+does not bear on the fold.
+
+
 ## 2026-12-05: SFD-O4 log114, GPS acro on topup4 with the old compass compensation
 
 Build `69aede65` (topup4's code, `d3425c87`, plus notes), boot 764, the
