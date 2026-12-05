@@ -25,6 +25,20 @@ the round was never triaged.
 
 ---
 
+## 2026-12-05: #35308 squashed after the log114 audit, pushed
+
+The squash audit of SFD-O4 log114 (`FLIGHT_VALIDATION.md`, 2026-12-05)
+found both of #35308's code commits flown. Pushed to `andyp1per` with the
+old head as the lease, tree unchanged (backup `pre-squash/35308-1205`):
+#35308 `ed842aef96` -> `70e8cc8dcc` (4 -> 2), the Z rate in the averaging
+commit and the 100 Hz Replay leg in its test. `applied.lock` no longer
+matches its head; the next refresh sees no change. The local
+`pr-ekf3-flow-average` is still at the old head.
+
+Owed from the same audit: #33484's dip and spell restarts into its
+recovery commit, at the next restack of #34630, #35147, #35307 and
+#35312.
+
 ## 2026-11-24 (evening): COMMENT rounds that could become ACCEPT
 
 A pass over our open PRs whose current AP-Review round is COMMENT.
