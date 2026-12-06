@@ -525,6 +525,7 @@ private:
         AglKfForOptflow         = (1<<3),  // Use IMU-aided AGL KF for optflow scaling
         AglKfVelForVelD         = (1<<4),  // Fuse AGL KF vertical velocity as a velD observation
         QuietFlowVelResets      = (1<<6),  // no message for each optical flow velocity reset
+        NotchedOutputPredictor  = (1<<7),  // Output predictor integrates notch filtered delta angles
     };
     bool option_is_enabled(Option option) const {
         return (_options & (uint32_t)option) != 0;
