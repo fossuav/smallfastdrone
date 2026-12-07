@@ -1917,6 +1917,13 @@ After:
     into an option, a default flipped, a setting renamed - put the value that
     keeps today's behaviour in `hwdef/include/sfd_defaults.parm` (or, for a
     define, the SFD hwdefs), in the base. Users must not see a refresh.
+    Then `Tools/SFD/param_index_check.py <new branch> SmallFastDrone-V4.7.2
+    <previous branch>`: any saved parameter the upgrade resets (MOVED,
+    TYPE) or loads into another parameter (CROSS-LOAD), from the release
+    and from the shipping beta. It exits non-zero when one does. Fix the
+    index, not the notes: give the parameter back the index every released
+    build used ("Parameter indices"), and add an AP_Param conversion only
+    where that index cannot be kept.
 17. `refresh.sh lock` (with `SFD_BASE` set, see the refresh12 traps), then
     the rerere archive as the last committed one plus the entries this
     refresh used, not `refresh.sh rerere-save` in a clone other sessions
@@ -2827,7 +2834,12 @@ a stored value by index and type, not name, so pick a new index against every
 shipped beta's table, not today's source (ARCH-22): 41-46 and 48-58 have never
 held anything on any branch.
 
-Check with `check_param_tables.py`, never by eye. A duplicate index builds
+Check with `check_param_tables.py`, and what an upgrade does to saved values
+with `param_index_check.py` against every release, never by eye. On
+2026-12-07, from SmallFastDrone-V4.7.2 to the beta (`769d6be970`) it finds
+only FLOW_HGT_MIN becoming FLOW_ALT_MIN at index 9, a rename that keeps the
+saved value, so no conversion is owed. From SmallFastDrone-4.7.0 to 4.7.2 it
+finds the moves and the two cross-loads SFD_RELEASE_NOTES.md lists. A duplicate index builds
 clean and panics every SITL boot (`PANIC: Bad parameter table`, so every test
 fails with "Did not receive heartbeat"); `ENABLE_DEBUG 1` in `AP_Param.cpp`
 names the offender. Also check that a newly inserted parameter has not been

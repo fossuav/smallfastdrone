@@ -57,6 +57,9 @@ Tools/SFD/audit_dropped.py SmallFastDrone-4.7.1-beta HEAD
 # and any parameter, bit or default a PR changed - keep what users have with a
 # line in hwdef/include/sfd_defaults.parm:
 Tools/SFD/param_changes.py SmallFastDrone-4.7.1-beta HEAD
+# and any saved parameter an upgrade would reset or load into another one,
+# against every release users upgrade from (non-zero exit if one does):
+Tools/SFD/param_index_check.py HEAD SmallFastDrone-V4.7.2 SmallFastDrone-4.7.1-beta
 
 # after a clean refresh, capture state for next time and commit it:
 Tools/SFD/refresh.sh rerere-save    # prune + archive resolutions to rr-cache.tar.gz
