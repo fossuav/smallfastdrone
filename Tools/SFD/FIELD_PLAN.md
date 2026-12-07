@@ -1,23 +1,26 @@
-# SFD flight card: 4.7.3-beta6 (refresh5 topup4), 2026-12-05
+# SFD flight card: 4.7.3-beta6 (refresh5 topup5), 2026-12-07
 
 The flights still to fly, in order. Results go in `FLIGHT_VALIDATION.md`;
 earlier cards are in git history.
 
 ## Firmware
 
-`SmallFastDrone V4.7.3-beta6 (d3425c87)`, built 2026-12-05 from `d3425c874c`
-(refresh5 topup4). Later commits on the beta add only notes. Files are in
-this checkout's `build/<board>/bin/arducopter.apj`. The next board build here
-overwrites them, so check the md5 before loading, and rebuild from
-`d3425c874c` or later if it differs.
+`SmallFastDrone V4.7.3-beta6 (7da9e834)`, built 2026-12-07 from `7da9e83422`
+(refresh5 topup5). Later commits on the beta add only notes. Files are in
+topup5's worktree, `../port-35570/build/<board>/bin/arducopter.apj`. The next
+board build there overwrites them, so check the md5 before loading, and
+rebuild from `7da9e83422` or later if it differs.
 
 | Airframe | Board | `.apj` md5 | Flash free |
 |---|---|---|---|
-| SFD-O4 | SmallFastDronev1 | `688695e7` | 35,484 |
-| T25, T25 RED, TD25 | MicoAir743v2 | `4cecbc7e` | 228,672 |
-| Throw quad | TBS_LUCID_H7 | `9a959ae1` | 35,724 |
+| SFD-O4 | SmallFastDronev1 | `eaa37d73` | 34,692 |
+| T25, T25 RED, TD25 | MicoAir743v2 | `22238ec0` | 228,040 |
+| Throw quad | TBS_LUCID_H7 | `2c6cdb02` | 34,924 |
 
-**SFD-O4 has flown this code once** (log114, 2026-12-05, build `69aede65`,
+topup5 adds #35570 alone (below). With `EK3_OPTIONS` bit 7 clear it flies as
+topup4 did: the replayed estimate is bit-identical on every cached log.
+
+**SFD-O4 has flown topup4 once** (log114, 2026-12-05, build `69aede65`,
 which is `d3425c87` plus notes): a GPS acro without its setup below. Before
 that it flew beta3 (logs 110-113, build `b9b81e77`). No other airframe has
 flown 4.7.3:
@@ -26,6 +29,10 @@ topup1.
 
 New since beta3, to every airframe:
 
+- #35570 (topup5): `EK3_OPTIONS` bit 7 makes the attitude the vehicle flies
+  on integrate the notch filtered gyro, keeping motor noise out of it. Off
+  unless set (SFD-O4, below). With `LOG_REPLAY` 1 the log grows by about
+  5.6 KB/s per IMU.
 - #35312: the landed hold compares the range finder's reading at the sensor
   with `RNGFND1_GNDCLR`, so it now runs where the range finder sits more than
   0.1 m below the IMU. F3 and F4 apply to every airframe.
@@ -187,6 +194,18 @@ only the messages changed, to "EKF primary IMU0", "EKF primary IMU1" and
    primary core (`XKF4.PI` in the log) follows the first two and stays
    where it was on the third. End with the switch where you mean to take
    off.
+
+### Flight, #35570
+
+**F5, notch filtered attitude.** Set `LOG_BITMASK` bit 0 (fast attitude)
+and `LOG_FILE_RATEMAX` 0 for this flight only, so the log holds `ANG` at the
+loop rate. Hover in ALT_HOLD at 2-3 m for 30 s with `EK3_OPTIONS` 94. Then set
+it to 222 (94 + 128) from the GCS, still hovering, and hover another 30 s.
+Note both times. Pass: no attitude step or EKF message at the change, and
+it flies no worse; `ANG` roll and pitch noise above 30 Hz falls after the
+change (0.04 to 0.001 deg in SITL). If it wobbles or handles worse, set 94
+and land. The log, with `LOG_REPLAY` 1, then gives a Replay A/B of both
+halves with the option forced on and off.
 
 ## T25 and T25 RED
 

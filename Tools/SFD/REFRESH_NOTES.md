@@ -17,6 +17,47 @@ reply exists") before acting on it.
 
 ## Current state
 
+- topup5 (2026-12-07, `SmallFastDrone-4.7.3-refresh5-topup5`, worktree
+  `../port-35570`, on the beta at `5876c40e1d`), IamPete1's #35570 (head
+  `46008ec63a`): an EK3_OPTIONS bit makes the output predictor, the
+  attitude the vehicle flies on, integrate delta angles taken after the
+  gyro harmonic notch. On bit 7 here, and with a local RISI instance
+  bound (both in "Post-merge fixups"). Promoted to
+  `SmallFastDrone-4.7-beta` the same day at Andy's word, a fast-forward;
+  the previous beta tip (`5876c40e1d`) is kept locally as
+  `SmallFastDrone-4.7-beta.9`. Not pushed. Unflown.
+  - The PR's seven commits (`95881faeeb` to `621cdc5d5e`), then
+    `7da9e83422`, the bound. The PR's first five do not build alone: the
+    `get_delta_angle()` signature change builds only once every caller has
+    it. Copter and Replay build from the EKF3 commit on.
+  - Tests: EKF3NotchedOutputPredictor (ANG noise above 30 Hz 0.0419 deg off,
+    0.0008 deg on), Copter and Plane Replay, EKF3PrimaryIMUSwitch,
+    DynamicNotches, DynamicRpmNotches, DynamicRpmNotchesRateThread,
+    RateThreadPostFilterGyroLog and ThrottleGainBoostRateThread pass.
+    `check_param_tables.py` and `param_index_check.py` (from V4.7.2 and
+    the beta) are clean; `param_changes.py` shows only the new bit.
+    `check_test_api.py` reports the three known missing scripts;
+    `check_suite_load.py` shows only EKF3NotchedOutputPredictor.
+  - Replay of the 1,054 cached logs (none carry the notched fields, so
+    Replay gives the option the raw gyro): the 1,050 that replay on the
+    beta and the port are bit-identical, and forcing the option on
+    changes none. With the bound, 1,046 of 1,051 are bit-identical to the
+    beta. The five that differ are 4.3, 4.4 and 2025 support logs whose
+    first frame logs IMU instances 3 and 4, past Replay's array; neither
+    build replays them faithfully. The bound also lets
+    `log2-overpower.bin` replay, which aborted on every earlier build. On
+    the autotest's log, which carries the fields, Replay switches at the
+    vehicle's moment. Detail in `../ardupilot-pr-analysis/35570/`.
+  - Boards (`.apj` md5, built from `7da9e83422`, `SmallFastDrone
+    V4.7.3-beta6 (7da9e834)`): SmallFastDronev1 `eaa37d73` (34,692 bytes
+    free), MicoAir743v2 `22238ec0` (228,040), TBS_LUCID_H7 `2c6cdb02`
+    (34,924), 630-800 bytes less than topup4.
+  - Changes users see: none with bit 7 clear but the log. With
+    `LOG_REPLAY` RISI grows from 37 to 51 bytes per IMU per EKF update,
+    about 5.6 KB/s per IMU at 400 Hz.
+  - Review comment posted on the PR
+    (https://github.com/ArduPilot/ardupilot/pull/35570#issuecomment-7482117330).
+
 - topup4 (2026-12-05, `SmallFastDrone-4.7.3-refresh5-topup4`, worktree
   `../sfd-473-r5-t2`, on the beta at `8a3f12d706`), #35366's rework of
   2026-11-30 (`864528982c`, pushed after topup3 was promoted): option 188
@@ -2598,6 +2639,23 @@ template: `AP_AHRS: adapt the stacked PRs to 4.7's EKF accessors`,
 AltHold guard on 4.7`, `Copter: keep the shipped ParametersG2 indices`,
 `SITL: add SIM_SONAR_OFFSET`.
 
+- **#35570 on EK3_OPTIONS bit 7** - #35570 takes bit 4, which this branch
+  gives #33478's AGL KF velocity for velD, and bit 5 meant velD on SFD
+  4.7.0, so it goes on bit 7: `NotchedOutputPredictor = (1<<7)`, "Bit 7"
+  and "7:Notch filtered output predictor" in the EK3_OPTIONS docs, and
+  `set_parameter("EK3_OPTIONS", 128)` in EKF3NotchedOutputPredictor. The
+  test commit's conflict block in arducopter.py also carries master's
+  DynamicRpmNotchesESCMask (INS_HNTCH_ESCMSK, not on 4.7; it calls
+  `assert_notch_source_count()`, which 4.7 lacks). Take only
+  `attitude_noise_rms()` and EKF3NotchedOutputPredictor:
+  `check_test_api.py` flags the helper if it slips in. Until #35570 or
+  #33478 renumbers upstream.
+- **RISI instance bound** - `AP_DAL: ignore a replayed RISI record whose
+  instance is out of range` (topup5 `7da9e83422`), returning early as
+  RISJ does. With #35570's larger RISI, a support log's corrupt record
+  with instance 181 corrupts Replay's heap and crashes it at exit. Local
+  until an upstream PR carries it: one was offered on #35570, covering
+  RISI, RASI, RBCI, RBRI, RMGI and RGPI.
 - **wait_current_onboard_log_contains_message** - #33484's lockout test
   waits for each disarm's ARM record through master's helper, with the
   condition #33484 adds; 4.7's harness has neither. Backported in topup1
