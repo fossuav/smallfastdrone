@@ -63,6 +63,10 @@ public:
         _RISH = msg;
     }
     void handle_message(const log_RISI &msg) {
+        // instance comes from the log, so a corrupt record can put anything in it
+        if (msg.instance >= INS_MAX_INSTANCES) {
+            return;
+        }
         _RISI[msg.instance] = msg;
         pos[msg.instance] = AP::ins().get_imu_pos_offset(msg.instance);
         update_filtered(msg.instance);
