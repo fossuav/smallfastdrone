@@ -18,6 +18,9 @@ branches has become somewhat onerous, so I have instead started this new repo gi
 - For all additional features to have been flown
 - For all additional features to be documented
 
+What changed since SmallFastDrone 4.7.0, and the parameters to check after
+upgrading from it, are in the [release notes](SFD_RELEASE_NOTES.md).
+
 ## Included Features ##
 
 The branch is based on ArduPilot 4.7.2. It also includes the features below,
