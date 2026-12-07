@@ -84,6 +84,7 @@ under review upstream, or work local to this repo with no PR yet.
 - Log XKF5 and XKFA for Every Core (https://github.com/ArduPilot/ardupilot/pull/34363)
 - Source Set Selection Refused Where Each Lane Runs Its Own Set (https://github.com/ArduPilot/ardupilot/pull/34456) - **merged**
 - RC Switch Selects the IMU of the EKF Primary Core, RCx_OPTION 188 (https://github.com/ArduPilot/ardupilot/pull/35366)
+- Notch-Filtered Gyro for the EKF3 Output Predictor, EK3_OPTIONS bit 7 here, bit 4 upstream (https://github.com/ArduPilot/ardupilot/pull/35570, IamPete1's)
 - OSD Status of Each EKF3 Core (https://github.com/ArduPilot/ardupilot/pull/34543)
 - Flow Lockout Resets on the OSD, Optional Reset Messages (https://github.com/ArduPilot/ardupilot/pull/34630)
 - Flow Velocity Set When Relative Aiding Starts in Flight (https://github.com/ArduPilot/ardupilot/pull/35147)
