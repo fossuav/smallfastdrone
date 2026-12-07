@@ -25,6 +25,39 @@ the round was never triaged.
 
 ---
 
+## 2026-12-07: #33484's flown restarts folded, the flow stack pushed
+
+The rest of the log114 squash audit, restacked on 2026-12-05. #33484's
+dip and spell restarts (`3eca060946`, `14b992c7ca`) are folded into its
+recovery commit, now `160e08aa9b`. The comment fix `d5844036c5` is folded
+into the base test commit. The dip and spell legs are folded together
+into one test commit, `907ed2ce94`, left where they were. That takes
+#33484 from 23 commits to 19. #34630, #35147, #35307 and #35312 are
+restacked on it with every patch unchanged.
+
+Checks:
+
+- Every tree is identical to its old head.
+- Copter SITL builds at each #33484 commit whose code changed.
+- check_branch_conventions passes.
+
+Pushed to `andyp1per` with the remote heads as leases. Backups are at
+`pre-squash/<PR>-1205`.
+
+| PR | old head | new head |
+|----|----------|----------|
+| #33484 | `e38e350409` | `13c9f2a221` (23 -> 19) |
+| #34630 | `976953077b` | `550cdfac6c` |
+| #35147 | `f7cc26500b` | `79d7264e5e` |
+| #35307 | `8d5eeed4d1` | `a695df72ce` |
+| #35312 | `c331138ef8` | `7949577a00` |
+
+`applied.lock` no longer matches these heads, so `refresh.sh changed`
+will list them. The local branches of these names are older still
+(`71719dd7d4`, `6ed939c51b`, `fd2a96d8f8`, `e6b3835829`, `ad4a44e7af`).
+#35307's description cites `0be392bd9e`, which is now `747f6c8e9c`. The
+one-hash edit is drafted but not posted.
+
 ## 2026-12-05: #35308 squashed after the log114 audit, pushed
 
 The squash audit of SFD-O4 log114 (`FLIGHT_VALIDATION.md`, 2026-12-05)
