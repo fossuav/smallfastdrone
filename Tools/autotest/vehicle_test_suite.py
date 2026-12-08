@@ -15895,10 +15895,10 @@ return update, 1000
         # heading seemingly indefinitely.
         self.reboot_sitl()
 
-    def run_replay(self, filepath):
+    def run_replay(self, filepath, extra_args=[]):
         '''runs replay in filepath, returns filepath to Replay logfile'''
         util.run_cmd(
-            ['build/sitl/tool/Replay', filepath],
+            ['build/sitl/tool/Replay'] + extra_args + [filepath],
             directory=util.topdir(),
             checkfail=True,
             show=True,
