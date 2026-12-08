@@ -151,7 +151,10 @@ Next: recalibrate the compass, then set `COMPASS_MOT_X/Y/Z` to -0.69, 0.04,
 the fit on that log should read near zero. The bench checks below are still to
 do. log114 flew the GPS acro with none of this set, and its fit says the same
 again: as flown the compass is about 100 mG out at 25-40 A, against 13-29 mG
-with the compensation taken out (`FLIGHT_VALIDATION.md`, 2026-12-05).
+with the compensation taken out (`FLIGHT_VALIDATION.md`, 2026-12-05). log115
+(12-08) flew it again with none of this set: 90 mG at 25-40 A as flown,
+10-19 mG without the compensation, and the flow lane's yaw walked 21 deg in
+the acro for a reason not yet found (`FLIGHT_VALIDATION.md`, 2026-12-08).
 
 From beta4 (refresh3) a source set switch no longer moves the lane: with
 `EK3_SRC_OPTIONS` 8 each core runs its own set, and #34456 now refuses a
@@ -242,7 +245,10 @@ from 0.3-0.6 m above the floor flown over, still to confirm.
 ## TBS_LUCID_H7 throw quad
 
 Settings as logs 15-16: log13's with `EK3_SRC3_YAW` 1, `EK3_RNG_USE_HGT` 24
-and `EK3_RNG_USE_SPD` 4. Also:
+and `EK3_RNG_USE_SPD` 4. log21 (12-08, a GPS Loiter with the `RCx_OPTION`
+188 switch and bit 7, no throw) flew with `EK3_HGT_I_GATE` 1000,
+`FS_DR_ENABLE` 2, `EK3_FLOW_MAX` 7.4 and `LOIT_OPTIONS` 0; set the card's
+values before the throws. Also:
 
 - `ARMING_SKIPCHK` 780, so it arms held nose-down or sideways.
 - `ARMING_OPTIONS` 8, so a failing pre-arm prints its reason every 30 s.
@@ -294,8 +300,6 @@ Data for up to 1.5 s, so check the ARK Flow MR's range mode settings.
 - #35039, a take-off from inverted. Do not provoke it.
 - #32768's home kept over a re-arm in the air: it needs a disarm in flight.
   Do not provoke it.
-- #35472's timing across a lane switch: it changes nothing unless the two
-  IMUs' gyros run at different rates.
 - #33585's terrain-database anchor: SFD-O4's `EK3_OPTIONS` 94 has bit 2,
   which bypasses it.
 - #35307's recovery without the AGL KF: it does not run with `EK3_OPTIONS`

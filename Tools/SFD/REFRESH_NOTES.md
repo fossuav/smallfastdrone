@@ -28,7 +28,8 @@ reply exists") before acting on it.
   commits topup5 put there; topup5 (`de1a64446c`, on `origin`) is kept
   locally as `SmallFastDrone-4.7-beta.1`, its own backup `.9` having
   gone. Force-pushed to `origin` the same day over `de1a64446c`.
-  Unflown, and so was topup5.
+  topup5 never flew. topup6 flew on 2026-12-08: SFD-O4 log115 with bit 7
+  clear and the throw quad's log21 with it set (`FLIGHT_VALIDATION.md`).
   - What moved since topup5: a 3-argument `get_delta_angle()` in
     AP_InertialSensor and the DAL, so SoloGimbal, EKF2 and
     `send_uart_data()` are as on the base and the AP_Mount and
@@ -95,7 +96,8 @@ reply exists") before acting on it.
   PR head and drops all six. Promoted to `SmallFastDrone-4.7-beta` the
   same day at Andy's word, a fast-forward; the previous beta tip
   (`8a3f12d706`) is kept locally as `SmallFastDrone-4.7-beta.8`. Not
-  pushed. Unflown.
+  pushed. Flown on SFD-O4 log114 (2026-12-05) without option 188 set up;
+  the switch first ran on the throw quad's log21 (2026-12-08).
   - `f13ed5b33b`, `33553b5e58` and `994b07c691` add `setPrimaryIMU()`,
     the AHRS call and the switch; `74247e8205` and `76a1fa7e4a` remove the
     core index versions once nothing calls them; test `d3425c874c`,
@@ -151,7 +153,8 @@ reply exists") before acting on it.
   they fold into its Copter and test commits. Promoted to
   `SmallFastDrone-4.7-beta` the same day at Andy's word, a fast-forward;
   the previous beta tip (`c83f6a866b`) is kept locally as
-  `SmallFastDrone-4.7-beta.7`. Unflown.
+  `SmallFastDrone-4.7-beta.7`. The fixed divisor change flew on the throw
+  quad's log21 (2026-12-08), at six lane switches in flight.
   - `ca4daa75ba`, test `40dd6e60bb` (AP-Review): at a lane switch a
     fixed divisor takes FSTRATE_DIV at once; before, a switch back to the
     4 kHz gyro set the rates twice, by way of 800 Hz. The test for a
@@ -180,7 +183,9 @@ reply exists") before acting on it.
   the 11-28 interaction review reproduced in SITL. Promoted to
   `SmallFastDrone-4.7-beta` the same day at Andy's word, a fast-forward;
   the previous beta tip (`93fbbda06d`) is kept locally as
-  `SmallFastDrone-4.7-beta.6`. Unflown. The three review rounds were
+  `SmallFastDrone-4.7-beta.6`. The fast rate gyro change flew on the
+  throw quad's log21 (2026-12-08); the flow change ran with no difference
+  on SFD-O4 log115; the home change has not run. The three review rounds were
   squashed into their commits the same day; the history before that is
   the local branch `pre-squash/topup2-20261130-1117`. Each fix is a code
   commit and a test commit; every test fails with its fix reverted.

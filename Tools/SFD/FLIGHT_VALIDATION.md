@@ -20,6 +20,8 @@ rest after a clipped impact, its own case. Evidence is Replay of the
 as-flown build (`02e1234be4`, the code of `362ecfb687`) with the one
 commit reverted at the tip; the base reproduces both flights to float
 rounding, and "acted" means a re-run core or an EKF3 message differs.
+Each revert reported below as replaying with no difference builds a
+Replay binary that differs from the base's, so it was tested.
 Vehicle code is judged from the logs' messages. Hashes are the PR
 branches', beta hashes in brackets.
 
@@ -52,7 +54,8 @@ tilt-withheld time (`615fed08c3`); #33484's steady range copy
 
 Not run: #33585's flat ground under range finder height (`0f3232f01e`;
 needs `EK3_SRCn_POSZ` 2, and both fly 1); #34380's flow height limit
-under range finder height (`21da65de1d`; no flow lane flew the vehicle);
+under range finder height (`21da65de1d`; no flow lane flew the vehicle,
+and Replay cannot see it: its revert leaves the Replay binary unchanged);
 #35312's landed hold (`3d05b4207a`; no flow fused while landed and
 armed); #35147's set waits (`e4c5d60325`, `2ab827615d`; aiding started
 only on the ground); #33484's new range reading (`967338cec2`; no lockout
@@ -114,7 +117,7 @@ and once at 310 s.
   with IMU1 primary most of `ANG`'s high band is not gyro noise through
   the output predictor. Not looked into.
 - The IMU that is not primary carries 2-3 times the primary's raw delta
-  angle noise above 30 Hz (0.009-0.019 deg against 0.005-0.006), and the
+  angle noise above 30 Hz (0.009-0.020 deg against 0.005-0.006), and the
   difference moves with the switch from one IMU to the other; SFD-O4's
   log115 shows the same with no switch. It is in the raw delta angles, so
   it is not #35570's. Not looked into.
@@ -138,8 +141,8 @@ and once at 310 s.
   and `FS_DR_ENABLE` 2 (0). Only the first acts on a GPS Loiter.
 - Not exercised: a throw, flow (set 1 is GPS on both cores), #35312's
   landed hold (no flow lane, no range on the ground), and #32768's re-arm
-  in the air. #35366 and #35472 ran here for the first time; no squash
-  audit of their commits yet.
+  in the air. #35366 and #35472 ran here for the first time; the squash
+  audit above found nothing on top of either to fold.
 
 
 ## 2026-12-08: SFD-O4 log115, GPS acro on topup6, and a Replay of #35570
@@ -191,7 +194,7 @@ flight.
   `NDAX`-`NDAZ`), so it was replayed with `EK3_OPTIONS` 222. Only core 0
   changes: the notches run on the primary IMU alone (`INS_HNTCH_OPTS` 22,
   `INS_HNTC3_OPTS` 20, no bit 3), and core 1 replays identically. Core 0's
-  attitude moves by rms 0.12 deg in the acro (max 1.26) and 0.15 deg in the
+  attitude moves by rms 0.11 deg in the acro (max 1.26) and 0.15 deg in the
   Loiter (max 0.60), its velocity by at most 0.03 m/s and its position by
   6 mm, and the EKF3 messages are the same. The difference grows with body
   rate (correlation 0.6): under 0.1 deg p95 below 150 deg/s, up to 0.8 deg
