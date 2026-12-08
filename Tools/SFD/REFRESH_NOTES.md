@@ -23,10 +23,11 @@ reply exists") before acting on it.
   picks of `46008ec63a`. An EK3_OPTIONS bit makes the output predictor,
   the attitude the vehicle flies on, integrate delta angles taken after
   the gyro harmonic notch; on bit 7 here, with the local RISI instance
-  bound (both in "Post-merge fixups"). Not promoted: it rewrites the ten
-  commits topup5 put on the beta, which is on `origin` at `de1a64446c`,
-  so promoting is a force push. topup5's local backup
-  `SmallFastDrone-4.7-beta.9` no longer exists. Unflown, and so was
+  bound (both in "Post-merge fixups"). Promoted to
+  `SmallFastDrone-4.7-beta` the same day at Andy's word, replacing the ten
+  commits topup5 put there; topup5 (`de1a64446c`, on `origin`) is kept
+  locally as `SmallFastDrone-4.7-beta.1`, its own backup `.9` having
+  gone. The push is a force push; not pushed yet. Unflown, and so was
   topup5.
   - What moved since topup5: a 3-argument `get_delta_angle()` in
     AP_InertialSensor and the DAL, so SoloGimbal, EKF2 and
