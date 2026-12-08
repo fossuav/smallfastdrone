@@ -2008,6 +2008,13 @@ After:
 
 ### Owed, not tied to one refresh
 
+- #34363 is closed and prs.txt carries rmackay9's #35524 in its place
+  (2026-12-08). The beta logs XKF5 and XKFA for every core; with #35524 the
+  other cores log them only under EK3_AFFINITY or EK3_SRC_OPTIONS bit 3,
+  which the SFD test vehicles fly. Its `EK3_PerCoreLogging` replaces
+  #34363's test of the same name, and it adds `EK3_PerCoreLoggingGated`;
+  `source_per_core_enabled()` (`541be9f2c4`) comes with it.
+
 - #34851 meets #33585's range finder height commits at the next refresh
   (found 2026-11-14). The beta carries #34851 and #33585 at `1cf2ecd440`,
   which never engages flat ground under range finder height; #33585's

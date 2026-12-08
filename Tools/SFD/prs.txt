@@ -41,6 +41,7 @@
 34941   # EKF3: flow withheld by the tilt check no longer times a flow lane out (SFD-O4 log61's Loiter that did not stop; the zeroed velocities on log65) [merged to master 2026-11-26, not in 4.7]
 34456   # EKF3: refuse a source set selection under EK3_SRC_OPTIONS bit 3 (rewritten 2026-11-24 at a2c786613f; the beta's earlier lane-moving form is pre-rewrite/34456). A source set switch under bit 3 no longer moves the lane: use 35366 [merged to master 2026-11-26, not in 4.7]
 32398   # Customizable ARM_DELAY [merged to master 2026-11-26, not in 4.7]
+35524   # rmackay9: XKF5 and XKFA for the other cores only under EK3_AFFINITY or per-core sources (EK3_SRC_OPTIONS bit 3), with comments on every EKF3 log function. Replaces our #34363 (closed 2026-12-08), which logged every core always; SFD flies per-core sources, so its logs keep every core [merged to master 2026-12-08, not in 4.7]
 
 # --- In review ---
 31005   # Fence: min alt disarm (still open despite the old "merged" label)
@@ -70,7 +71,6 @@
 33478   # AGL KF velocity velD fusion
 35014   # EKF3: carry the terrain state across a vertical datum reset (split out of #33585, which carries its five commits, same SHAs; git cherry drops the duplicates)
 33585   # Optflow flat-ground above rangefinder range (always on: the EK3_OPTIONS bit 5 it once had was dropped in review)
-34363   # EKF3: log XKF5 and XKFA for every core
 33484   # Optical flow axis lockout recovery (focus-height floor split out to #34292)
 34292   # EKF3's ground zeros (flow below FLOW_ALT_MIN's 0.5 m and the stationary zero velocity) withheld while armed when the downward range finders read the vehicle 0.5 m above GNDCLR or out of range high, as after a re-arm in the air. On #35077 and #35105 (re-scoped head pushed 2026-11-18)
 34783   # PX4Flow frames published from the main loop, not the I2C thread (ARCH-18; the race #33484 ordered stores against)
