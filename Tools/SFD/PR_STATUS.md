@@ -25,6 +25,94 @@ the round was never triaged.
 
 ---
 
+## 2026-12-08 (evening): rebase sweep, 15 PRs rebased onto master and pushed
+
+Master at `9eebb3a8b2`. 84 PRs in the manifest: 28 merged, 56 open, 18 of
+the open ones conflicting with master (16 of them ours). Every head was
+fetched fresh and checked with `git merge-tree`; stacks were checked for a
+dependent that carries an older copy of its base (none does).
+
+Causes, all merged on 2026-12-08 unless dated:
+
+- rmackay9's #35524 (the narrower #34363, below) appended
+  `EK3_PerCoreLogging` and `EK3_PerCoreLoggingGated` to the end of the
+  test list that #32471, #32473, #32553, #34362, #34209, #32475 and the
+  flow stack also append to. Its `f727d34a16` put a `// log XKn:` comment
+  above every EKF3 log function, where #33484 adds `Log_Write_XKF7`.
+- tridge's `DroneCANLuaRequest` (`53624c71a2`) landed where #32768 adds
+  `AmslAltPreservedOnRearmAtDifferentElevation`; Leonard Hall's
+  `FenceBreachEKFFailsafeLand` (`4a384da1ff`, 12-01) where #34380 adds
+  `FlowCeilingBacksDownIntoRange`.
+- tridge's libstdc++ terminate stub (`0fd0119ade`, 12-05) sits above the
+  `__entry_hook` block #31770 removes.
+
+Rebuilt by cherry-pick as `rb1208/<PR>` in `../pr-rebase-1208`, with
+rerere off so one-off resolutions stay out of the archived cache. The test
+list and method collisions are unions (`resolve_additive.py`, autotest
+files only: on the EKF C++ it put master's comments above XKF7, so those
+were done by hand). XKF7's function and declaration now come before
+master's XKQ and XKFS comments and carry a `// log XKF7:` comment of their
+own; #31770 keeps master's stub and drops the hook. `Log_Write_XKF7` is
+called beside `Log_Write_XKF5`, outside #35524's gate, so it is still
+written for every core.
+
+Checks:
+
+- Each tree equals master merged with the old head outside the conflicted
+  files; commit counts unchanged; range-diff shows only context, except
+  the XKF7 comments and #31770's blank line.
+- check_branch_conventions and flake8 pass on all 15.
+- Copter SITL at every head and at #33484's resolved commit; plane at each
+  stack top; blimp for #32972; replay at every EKF head; single-precision
+  replay and AP_DAL_Standalone at each stack top; CubeOrange firmware and
+  bootloader for #31770.
+- At #35312: EK3_FlowAxisLockoutRecovery, EK3_FlowVelocityAtAidingStart,
+  OSDEKFLanes, EK3_PerCoreLogging, EK3_PerCoreLoggingGated and Rover's
+  OSDEKFLanesDCMFallback pass.
+
+Pushed in one atomic push, leases pinned to the old heads; all 15
+mergeable afterwards.
+
+| PR | old head | new head |
+|----|----------|----------|
+| #32471 | `4130ed9fde` | `2dd0bab8e4` |
+| #32473 | `283e9583fd` | `bda7daf4ee` |
+| #32553 | `c583bb5b92` | `d2dd35f56a` |
+| #34362 | `124bf38526` | `6267fa7255` |
+| #34209 | `634669a051` | `035a9cb4d2` |
+| #32475 | `be66da2b6a` | `27daad7457` |
+| #32768 | `28920aa955` | `1f5b43d7fc` |
+| #32972 | `5ed9099253` | `442a65ff36` |
+| #34380 | `decd568940` | `008d330b9c` |
+| #33484 | `13c9f2a221` | `6c5552db49` |
+| #34630 | `550cdfac6c` | `c34aebb479` |
+| #35147 | `79d7264e5e` | `1eb09471cc` |
+| #35307 | `a695df72ce` | `1b153e02e0` |
+| #35312 | `7949577a00` | `8590b717ac` |
+| #31770 | `ce7c7303c5` | `2fe8f48cef` |
+
+Open after the sweep:
+
+- #34363 is superseded by #35524 ("an alternative to #34363"), which logs
+  XKF5/XKFA for the other cores only under EK3_AFFINITY or per-core
+  sources (EK3_SRC_OPTIONS bit 3). To close, not rebase. SFD's defaults set
+  neither, so swapping it for #35524 in prs.txt would drop the beta's
+  every-core logging; undecided.
+- #35307's description cites `747f6c8e9c` (#33484's latch ordering), now
+  `849a8c8e56`.
+- #35280 fails clang-scan-build on a finding of its own: "Called C++
+  object pointer is null" at `AP_RCProtocol.cpp:447`
+  (`backend[_detected_protocol]->is_rx_active()`). Master has the same
+  line with no finding. Needs a fix or a suppression, not a rebase.
+- Not ours: #32232 (test list tail) and #33366 (master dropped
+  `HAL_WITH_ESC_TELEM` from the `#if` its CPU check sits in).
+- CI not caused by the PRs: QAUTOTUNE on #34210, #32232 and #32238 (the
+  known flake), QURT artifact upload on #34678 (infrastructure),
+  MinAltFence on #35014.
+
+`applied.lock` no longer matches these heads. Their code differs from the
+locked heads only by master and, on the flow stack, the XKF7 comments.
+
 ## 2026-12-08: #33507, #33585 with #34380, and #32553 squashed after the log115/log21 audit, pushed
 
 The squash audit of SFD-O4 log115 and the throw quad's log21
