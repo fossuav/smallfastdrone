@@ -81,7 +81,7 @@ under review upstream, or work local to this repo with no PR yet.
 - Range Finder Height Counts as a Ground Measurement, so a Flow Landing Keeps Its Position (https://github.com/ArduPilot/ardupilot/pull/34851)
 - On-Ground Height Check Fixed and Applied without a Vertical Velocity Measurement (https://github.com/ArduPilot/ardupilot/pull/34942)
 - No XY Accel Bias Learning in Unaided Flight (https://github.com/ArduPilot/ardupilot/pull/34209)
-- Log XKF5 and XKFA for Every Core (https://github.com/ArduPilot/ardupilot/pull/34363)
+- Log XKF5 and XKFA for Every Core (https://github.com/ArduPilot/ardupilot/pull/34363, closed) - **merged** as https://github.com/ArduPilot/ardupilot/pull/35524, for EK3_AFFINITY or per-core sources only
 - Source Set Selection Refused Where Each Lane Runs Its Own Set (https://github.com/ArduPilot/ardupilot/pull/34456) - **merged**
 - RC Switch Selects the IMU of the EKF Primary Core, RCx_OPTION 188 (https://github.com/ArduPilot/ardupilot/pull/35366)
 - Notch-Filtered Gyro for the EKF3 Output Predictor, EK3_OPTIONS bit 7 here, bit 4 upstream (https://github.com/ArduPilot/ardupilot/pull/35570, IamPete1's)
@@ -221,14 +221,13 @@ GitHub reports a merge conflict with master. Regenerate the AI column with
 5. #32514 Copter: expect a position in the EKF failsafe only where the mode or source set needs one - 6 files, changes requested by peterbarker (10-06) - AI: accept (11-03)
 6. #33318 AC_WPNav: feed the vehicle's own drag forward in Loiter (LOIT_DRAG_COEF) - 5 files - AI: accept (11-07)
 7. #31005 Copter: don't fall out of the sky at zero throttle on min alt fences - 3 files - AI: accept (11-07)
-8. #34363 AP_NavEKF3: log XKF5 and XKFA for every core - 4 files - AI: accept (10-11)
-9. #32238 Add FAST_BOOT bitmask parameter - 5 files - AI: comment (10-30)
-10. #31274 Motortest error rate - 22 files, rebased onto tridge's bdshot fix (11-19) - AI: comment (11-19)
-11. #32232 AP_NavEKF3: ground clearance fusion fix - 7 files, changes requested by tridge - AI: comment (10-30)
-12. #34696 Copter: return to Loiter or PosHold when the EKF failsafe clears - 6 files, self-reviewed in three rounds - no AI review yet
-13. #35122 AP_Notify: show a non-GPS position on RGB LEDs - 5 files, off by default - no AI review yet
-14. #35119 AP_SmartRTL: add an in-flight return point reset for Lua scripts - 10 files - AI: comment (11-11)
-15. #35280 AP_RCProtocol: read CRSF in blocks rather than a byte at a time - 9 files - AI: accept (11-19)
+8. #32238 Add FAST_BOOT bitmask parameter - 5 files - AI: comment (10-30)
+9. #31274 Motortest error rate - 22 files, rebased onto tridge's bdshot fix (11-19) - AI: comment (11-19)
+10. #32232 AP_NavEKF3: ground clearance fusion fix - 7 files, changes requested by tridge - AI: comment (10-30)
+11. #34696 Copter: return to Loiter or PosHold when the EKF failsafe clears - 6 files, self-reviewed in three rounds - no AI review yet
+12. #35122 AP_Notify: show a non-GPS position on RGB LEDs - 5 files, off by default - no AI review yet
+13. #35119 AP_SmartRTL: add an in-flight return point reset for Lua scripts - 10 files - AI: comment (11-11)
+14. #35280 AP_RCProtocol: read CRSF in blocks rather than a byte at a time - 9 files - AI: accept (11-19)
 
 ### 3. Baro and ground effect
 
