@@ -91,19 +91,24 @@ mergeable afterwards.
 | #35312 | `7949577a00` | `8590b717ac` |
 | #31770 | `ce7c7303c5` | `2fe8f48cef` |
 
-Open after the sweep:
+Done after the sweep, the same evening:
 
-- #34363 is superseded by #35524 ("an alternative to #34363"), which logs
-  XKF5/XKFA for the other cores only under EK3_AFFINITY or per-core
-  sources (EK3_SRC_OPTIONS bit 3). To close, not rebase. SFD's defaults set
-  neither, so swapping it for #35524 in prs.txt would drop the beta's
-  every-core logging; undecided.
-- #35307's description cites `747f6c8e9c` (#33484's latch ordering), now
-  `849a8c8e56`.
-- #35280 fails clang-scan-build on a finding of its own: "Called C++
-  object pointer is null" at `AP_RCProtocol.cpp:447`
-  (`backend[_detected_protocol]->is_rx_active()`). Master has the same
-  line with no finding. Needs a fix or a suppression, not a rebase.
+- #34363 closed: #35524 ("an alternative to #34363") logs XKF5/XKFA for
+  the other cores only under EK3_AFFINITY or per-core sources
+  (EK3_SRC_OPTIONS bit 3). prs.txt carries #35524 in its place; the SFD
+  test vehicles fly per-core sources, so their logs keep every core.
+- #35307's description cited `747f6c8e9c` (#33484's latch ordering); now
+  `849a8c8e56`, nothing else changed.
+- #35280 failed clang-scan-build on a finding of its own, "Called C++
+  object pointer is null" at `AP_RCProtocol.cpp:447`. Its `read_blocks`
+  test of `backend[_detected_protocol] != nullptr`, redundant as a
+  detected protocol always has a backend, gave the analyzer the null path.
+  `c1f6cf2e6e` drops the test (no change in behaviour), pushed on top of
+  `2cf1a2c0a9`; the analyzer finds nothing in the file with it. Record:
+  `../ardupilot-pr-analysis/35280/README.md`.
+
+Left open:
+
 - Not ours: #32232 (test list tail) and #33366 (master dropped
   `HAL_WITH_ESC_TELEM` from the `#if` its CPU check sits in).
 - CI not caused by the PRs: QAUTOTUNE on #34210, #32232 and #32238 (the
