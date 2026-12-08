@@ -1,24 +1,26 @@
-# SFD flight card: 4.7.3-beta6 (refresh5 topup5), 2026-12-07
+# SFD flight card: 4.7.3-beta6 (refresh5 topup6), 2026-12-08
 
 The flights still to fly, in order. Results go in `FLIGHT_VALIDATION.md`;
 earlier cards are in git history.
 
 ## Firmware
 
-`SmallFastDrone V4.7.3-beta6 (7da9e834)`, built 2026-12-07 from `7da9e83422`
-(refresh5 topup5). Later commits on the beta add only notes. Files are in
-topup5's worktree, `../port-35570/build/<board>/bin/arducopter.apj`. The next
-board build there overwrites them, so check the md5 before loading, and
-rebuild from `7da9e83422` or later if it differs.
+`SmallFastDrone V4.7.3-beta6 (362ecfb6)`, built 2026-12-08 from `362ecfb687`
+(refresh5 topup6). Later commits add only notes. Files are in topup6's
+worktree, `../sfd-473-r5-t6/build/<board>/bin/arducopter.apj`. The next board
+build there overwrites them, so check the md5 before loading, and rebuild
+from `362ecfb687` or later if it differs.
 
 | Airframe | Board | `.apj` md5 | Flash free |
 |---|---|---|---|
-| SFD-O4 | SmallFastDronev1 | `eaa37d73` | 34,692 |
-| T25, T25 RED, TD25 | MicoAir743v2 | `22238ec0` | 228,040 |
-| Throw quad | TBS_LUCID_H7 | `2c6cdb02` | 34,924 |
+| SFD-O4 | SmallFastDronev1 | `4057f060` | 34,612 |
+| T25, T25 RED, TD25 | MicoAir743v2 | `37faa3cd` | 228,016 |
+| Throw quad | TBS_LUCID_H7 | `ea664fb6` | 34,852 |
 
-topup5 adds #35570 alone (below). With `EK3_OPTIONS` bit 7 clear it flies as
-topup4 did: the replayed estimate is bit-identical on every cached log.
+topup6 adds #35570 alone (below), at its 12-08 head; topup5 carried an
+earlier head and never flew. With `EK3_OPTIONS` bit 7 clear it flies as
+topup4 did: the estimator is topup5's, whose replayed estimate was
+bit-identical on every cached log.
 
 **SFD-O4 has flown topup4 once** (log114, 2026-12-05, build `69aede65`,
 which is `d3425c87` plus notes): a GPS acro without its setup below. Before
@@ -29,10 +31,10 @@ topup1.
 
 New since beta3, to every airframe:
 
-- #35570 (topup5): `EK3_OPTIONS` bit 7 makes the attitude the vehicle flies
+- #35570 (topup6): `EK3_OPTIONS` bit 7 makes the attitude the vehicle flies
   on integrate the notch filtered gyro, keeping motor noise out of it. Off
   unless set (SFD-O4, below). With `LOG_REPLAY` 1 the log grows by about
-  5.6 KB/s per IMU.
+  4.8 KB/s per IMU.
 - #35312: the landed hold compares the range finder's reading at the sensor
   with `RNGFND1_GNDCLR`, so it now runs where the range finder sits more than
   0.1 m below the IMU. F3 and F4 apply to every airframe.

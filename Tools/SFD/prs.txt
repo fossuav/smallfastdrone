@@ -99,5 +99,5 @@
 35119   # AP_SmartRTL: in-flight return point reset from Lua, with the smartrtl-reset.lua switch applet; set_home() also resets the path on the background thread. On 4.7 needs the AP_SCRIPTING_LUA_ENABLED post-merge fixup (REFRESH_NOTES)
 35122   # AP_Notify: RGB LEDs show a non-GPS position (green/blue disarmed, solid green armed). Supersedes the local LED commits; on 4.7 needs the AHRS calls adapted and the SFD hwdefs' define renamed (REFRESH_NOTES "Local work")
 35280   # CRSF read from the UART in blocks rather than a byte at a time (AP_RCProtocol); opened 2026-11-19
-35570   # IamPete1's: EK3_OPTIONS notch filtered output predictor, on bit 7 here (upstream bit 4 is our AGL KF velD, 5 meant velD on 4.7.0; REFRESH_NOTES "Post-merge fixups"); opened 2026-12-06, topup5 2026-12-07
+35570   # IamPete1's: EK3_OPTIONS notch filtered output predictor, on bit 7 here (upstream bit 4 is our AGL KF velD, 5 meant velD on 4.7.0; REFRESH_NOTES "Post-merge fixups"); opened 2026-12-06, topup5 2026-12-07, restacked on the 12-08 head in topup6
 32475   # Throw mode improvements (applied last, as the local stack was). 16042bc083: throw holds a position that comes back while it holds on
