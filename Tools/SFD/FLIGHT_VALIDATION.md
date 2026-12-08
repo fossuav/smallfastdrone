@@ -10,6 +10,155 @@ Every log is flown with `LOG_REPLAY 1` and `LOG_DISARMED 2` and replayed;
 the A/B baselines are Replays of the same log with the PR's change removed.
 
 
+## 2026-12-08: the TBS_LUCID_H7 throw quad, log21, Loiter with lane switches and #35570 on
+
+Build `f5dcbedb` (topup6), boot 109, the throw quad's first flight since
+refresh16 topup1 (logs 17-19). No throw: 253 s of Loiter on GPS (source
+set 1 on both cores, `EK3_SRC_OPTIONS` 0) at a median 3.9 m and at most
+10.9 m, up to 10.6 m/s, landed at 366.6 s and disarmed 10.8 s later.
+`EK3_OPTIONS` 222, so #35570 ran the whole flight, and `LOG_BITMASK`
+436223 logs fast attitude without PID. Replays to float rounding through
+topup6's Replay (3e-6 deg, 5e-7 m/s). No internal error, no failsafe, no
+clip, VibeZ p95 19.6 and 18.5, ESC.Err at most 0.4 %, current at most 15
+A, CPU load at most 53 %, and no log drops with fast attitude on
+(`DSF.Dp` 0, 75 % of the buffer free at worst). The scheduler logged 1-10
+loops per 10 s over the 5 ms budget (6.2-6.8 ms) between 190 and 240 s
+and once at 310 s.
+
+- #35366, the IMU switch on RC7 (`RCx_OPTION` 188): two selections
+  disarmed and six in flight. Every low and middle position printed "EKF
+  primary IMU0" or "IMU1" and moved `XKF4.PI` 0.2 s after the stick, and
+  both highs printed "EKF3 has no core on IMU2" and left the lane where it
+  was. With `EK3_OPTIONS` bit 1 nothing else moved it.
+- Each switch stepped the flown attitude by the two cores' difference, up
+  to 1.7 deg of pitch and 1.2 deg of yaw. Rate errors in the 0.5 s after
+  stayed within those of flight without a switch (4-19 deg/s against a
+  p95 of 13-24), and Loiter's position error never grew after one. The
+  cores were 0.01-0.15 m/s and 0.01-0.09 m apart at the switches; over the
+  flight median 0.04 m/s, p95 0.15.
+- #35472: the rate loop retimed at each switch, 495.5 us on IMU0 and
+  499.6 us on IMU1 ("rate set to 2018Hz" and "2001Hz"), so the two gyros
+  here do run at different rates.
+- #35570 in flight: no attitude step and no EKF message the option could
+  explain. Replay with bit 7 off (`EK3_OPTIONS` 94) moves each core only
+  while it is primary, as the notches run on the primary IMU alone: rms
+  0.07-0.12 deg, p95 up to 0.31, max 0.65, velocity at most 0.014 m/s,
+  the EKF3 messages the same. Within 1 s of each lane switch, as the
+  notches start on the new primary's gyro, the two differ by at most
+  0.07 deg.
+- What bit 7 removes is small here. Integrating the primary IMU's logged
+  delta angles (`RISI`), the attitude above 30 Hz carries 0.005-0.006 deg
+  rms raw and 0.004-0.005 deg notched, about 20 % less; SFD-O4's log115
+  reads the same (below). SITL's 0.04 to 0.001 deg does not carry over.
+  `ANG` at 200 Hz reads 0.003-0.006 deg above 30 Hz with IMU0 primary and
+  0.009-0.016 deg with IMU1, more than the integrated gyro carries, so
+  with IMU1 primary most of `ANG`'s high band is not gyro noise through
+  the output predictor. Not looked into.
+- The IMU that is not primary carries 2-3 times the primary's raw delta
+  angle noise above 30 Hz (0.009-0.019 deg against 0.005-0.006), and the
+  difference moves with the switch from one IMU to the other; SFD-O4's
+  log115 shows the same with no switch. It is in the raw delta angles, so
+  it is not #35570's. Not looked into.
+- Loiter with the sticks centred (half the flight): position error median
+  0.15 m, p95 1.07, max 1.78. Both cores against GPS: median 0.2 m/s, p95
+  1.0.
+- Landed and armed for 10.8 s: at most 0.08 m/s on either core and 0.28 m
+  of drift (F3's limit is 0.5 m/s). The range finder read No Data all that
+  time and gave "PreArm: Rangefinder 1: No Data" after the disarm, the
+  ARK's known stick on the ground.
+- "EKF3 IMUn terrain offset reset from range" on both cores at 308.1 and
+  358.1 s, each as the quad descended through about 2.8 m with the range
+  finder good (#34380's switch-in, `144eb27ae9`). The height above ground
+  moved about 0.4 m onto the range; the EKF height and `CTUN.Alt` ran
+  through with no step.
+- The origin took the GPS altitude at 17.4 s, 2.81 m above the GPS at
+  arming, so the arm reset started the flight at -2.80 m (SFD-O4: -0.68
+  and -1.11 m).
+- Card settings not applied here: `LOIT_OPTIONS` 0 (1 keeps coordinated
+  turns), `EK3_FLOW_MAX` 7.4 (4.0 or less), `EK3_HGT_I_GATE` 1000 (500)
+  and `FS_DR_ENABLE` 2 (0). Only the first acts on a GPS Loiter.
+- Not exercised: a throw, flow (set 1 is GPS on both cores), #35312's
+  landed hold (no flow lane, no range on the ground), and #32768's re-arm
+  in the air. #35366 and #35472 ran here for the first time; no squash
+  audit of their commits yet.
+
+
+## 2026-12-08: SFD-O4 log115, GPS acro on topup6, and a Replay of #35570
+
+Build `f5dcbedb` (topup6's code, `362ecfb6`, plus notes), boot 768, the
+first flight of topup6. Core 0 (GPS) primary throughout. ACRO take-off at
+116.2 s, 93 s of acro to 29.4 m above take-off and 23.7 m/s (median 13.6),
+41 % of it past 45 deg of tilt, then 19 s of Loiter on GPS at 16-19 m.
+Back to ACRO at 228.4 s, a flip, then a spin that held one gyro axis at its
+2000 deg/s limit from 229.4 s, and the pilot's e-stop at 230.2 s: pilot
+error, not analysed. Replays to float rounding through topup6's Replay
+(1.5e-5 m/s, 0.12 mm). Up to the crash: no internal error, no failsafe, no
+clip, VibeZ p95 10.4 and 10.5, ESC.Err at most 0.06 %, current p95 24 A
+and peak 59 A, CPU load at most 37 %, no log drops.
+
+The card's SFD-O4 setup was again not done: the compass calibration and
+`COMPASS_MOT` (-2.90, -1.37, 2.07) are log114's, `EK3_HGT_I_GATE` is 1000,
+RC7 is `RCx_OPTION` 90, and `EK3_OPTIONS` 94, so #35570 did not run in
+flight.
+
+- Flow lane against the GPS lane in acro: median 2.91 m/s, p95 6.72, max
+  8.03; yaw median 4.5 deg, p95 18.5, max 21.5. The same measurement on
+  log114 reads 1.17, 4.30 and 7.11 m/s and a yaw p95 of 6.8 deg; log113 was
+  worse than both. The yaw walked from 0 to -21 deg between 120 and 135 s,
+  at 7-23 m and 10-18 m/s, and was back within 2 deg by 190 s. In the Loiter
+  at most 4.1 m/s; 10.7 m apart at its end. Through the walk the flow
+  lane's compass test ratio stayed under 0.3 and its flow innovations ran
+  100-250 mrad/s. Not explained: the height, speed and range finder profile
+  match log114 (75 % of the acro above 15 m, the range finder good 52 %),
+  the compass error as flown is the same size (below), and on log114 the
+  flow lane's yaw held within about 1 deg of the GPS lane in every current
+  band. Core 1 stayed in relative aiding with no `XKF7.FVC` step, lockout
+  or aiding stop.
+- GPS lane against GPS in acro: median 0.40 m/s, p95 1.19, max 2.59; 0.24,
+  0.64 and 1.49 with the EKF taken 0.1 s earlier.
+- The compass repeats log114. Against core 0's earth field and attitude,
+  its error as flown is a median 21, 48 and 90 mG at 0-10, 10-25 and 25-40
+  A; without the compensation 10-14 mG. Below 60 deg of tilt the heading
+  without compensation stays within 3 deg of core 0 in every 5 s bin; as
+  flown it is 5 deg out at 10-25 A and 24 deg at 25-40 A. The uncompensated
+  field's slope with current at body rates under 15-60 deg/s is X +0.26 to
+  +0.55, Y -0.18 to -0.37, Z +0.34 to +0.06 mG/A. This fit reads log114 at
+  X +0.24 to +0.44, Y +0.03 to -0.13, Z +0.14 to -0.06, smaller on X and Z
+  than the 12-05 fit of the same log, so the per-axis values depend on the
+  method. Both agree that the field without the compensation is within
+  10-19 mG at every current, and that the compensation as set adds the
+  error.
+- #35570 by Replay. The log carries the notch filtered delta angles (`RISI`
+  `NDAX`-`NDAZ`), so it was replayed with `EK3_OPTIONS` 222. Only core 0
+  changes: the notches run on the primary IMU alone (`INS_HNTCH_OPTS` 22,
+  `INS_HNTC3_OPTS` 20, no bit 3), and core 1 replays identically. Core 0's
+  attitude moves by rms 0.12 deg in the acro (max 1.26) and 0.15 deg in the
+  Loiter (max 0.60), its velocity by at most 0.03 m/s and its position by
+  6 mm, and the EKF3 messages are the same. The difference grows with body
+  rate (correlation 0.6): under 0.1 deg p95 below 150 deg/s, up to 0.8 deg
+  at 150-800 deg/s, about 1-2 ms of rate, as a delay through the notches
+  would give rather than noise taken out. The noise itself shows in the
+  logged delta angles (`RISI`): integrated, IMU0's carry 0.004-0.008 deg
+  rms above 30 Hz raw and 10-20 % less notched (Loiter 0.0056 and 0.0040
+  deg roll and pitch raw, 0.0047 and 0.0033 notched). With a gyro axis at
+  its limit from 229.4 s the two differ by up to 103 deg before the e-stop,
+  where neither attitude is valid.
+- The origin took the GPS altitude at 43.5 s, 0.68 m below the GPS at
+  arming, so the arm reset started the flight at -0.68 m, as on log114
+  (-1.11 m).
+- Z bias: core 0 -0.110 through the acro, core 1 -0.100 to -0.090 (log114:
+  -0.090, and -0.087 to -0.080).
+- After the crash, not analysed: the EKF failsafe at 232.8-238.0 s, "EKF3
+  IMU1 stopped aiding" at the disarm, and "EKF3 IMU1 vertical velocity
+  reset at rest" at 260.6 and 264.6 s, disarmed on the ground.
+- Not exercised: #35570 in flight (bit 7 clear), option 188 (#35366; RC7
+  still 90, and "EKF Source Set 1 refused" at boot), a lane switch
+  (#35472), the landed hold and lift-off (#35312; F3 and F4 not flown), a
+  re-arm in the air (#32768), and a flow start in flight (#35147).
+- Nothing to squash from this flight: topup6 differs from log114's build
+  only by #35570, which did not run.
+
+
 ## 2026-12-05: squash audit of SFD-O4 log114
 
 Which commits on top of Andy's PRs log114 ran, and so may fold into the

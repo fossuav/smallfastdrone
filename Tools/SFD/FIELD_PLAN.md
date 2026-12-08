@@ -23,11 +23,13 @@ topup4 did: the estimator is topup5's, whose replayed estimate was
 bit-identical on every cached log.
 
 **SFD-O4 has flown topup4 once** (log114, 2026-12-05, build `69aede65`,
-which is `d3425c87` plus notes): a GPS acro without its setup below. Before
-that it flew beta3 (logs 110-113, build `b9b81e77`). No other airframe has
-flown 4.7.3:
-the throw quad last flew refresh16 topup1, TD25 `b81f2132`, T25 RED refresh17
-topup1.
+which is `d3425c87` plus notes): a GPS acro without its setup below. It
+flew topup6 once the same way (log115, 2026-12-08, build `f5dcbedb`), with
+bit 7 clear; a Replay of it with bit 7 set is in `FLIGHT_VALIDATION.md`.
+Before that it flew beta3 (logs 110-113, build `b9b81e77`). The throw
+quad flew topup6 once (log21, 2026-12-08): a GPS Loiter with bit 7 on and
+the `RCx_OPTION` 188 switch, no throw. No other airframe has flown 4.7.3:
+TD25 last flew `b81f2132`, T25 RED refresh17 topup1.
 
 New since beta3, to every airframe:
 
@@ -199,15 +201,24 @@ only the messages changed, to "EKF primary IMU0", "EKF primary IMU1" and
 
 ### Flight, #35570
 
-**F5, notch filtered attitude.** Set `LOG_BITMASK` bit 0 (fast attitude)
-and `LOG_FILE_RATEMAX` 0 for this flight only, so the log holds `ANG` at the
-loop rate. Hover in ALT_HOLD at 2-3 m for 30 s with `EK3_OPTIONS` 94. Then set
+**F5, notch filtered attitude.** The throw quad flew bit 7 for a whole
+Loiter with lane switches (log21, `FLIGHT_VALIDATION.md` 2026-12-08); this
+is SFD-O4's turn, switching it on in the air. No logging change is needed:
+with `LOG_REPLAY` 1 every log carries the raw and notched delta angles
+(`RISI`), whose integrals give the attitude noise above 30 Hz with and
+without the option, and on log21 `ANG` above 30 Hz was not set by that
+noise. If `ANG` at the loop rate is wanted anyway, use `LOG_BITMASK`
+438271 (bit 0 on, bit 12 PID off): with `FSTRATE_ENABLE` 2, bit 0 with PID
+also logs RATE and four to six PID messages at 1 kHz, about 300 KB/s
+against log115's 95 KB/s, which cost another quad 13-14 % of its Replay
+frames on 11-25. Only the primary IMU is notched, so bit 7 changes core 0
+alone. Hover in ALT_HOLD at 2-3 m for 30 s with `EK3_OPTIONS` 94. Then set
 it to 222 (94 + 128) from the GCS, still hovering, and hover another 30 s.
 Note both times. Pass: no attitude step or EKF message at the change, and
-it flies no worse; `ANG` roll and pitch noise above 30 Hz falls after the
-change (0.04 to 0.001 deg in SITL). If it wobbles or handles worse, set 94
-and land. The log, with `LOG_REPLAY` 1, then gives a Replay A/B of both
-halves with the option forced on and off.
+it flies no worse. Expect only a small change in the noise: logs 115 and
+21 integrate to 0.004-0.008 deg rms above 30 Hz raw and 10-20 % less
+notched, not SITL's 0.04 to 0.001 deg. If it wobbles or handles worse, set
+94 and land.
 
 ## T25 and T25 RED
 
