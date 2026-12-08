@@ -10,6 +10,65 @@ Every log is flown with `LOG_REPLAY 1` and `LOG_DISARMED 2` and replayed;
 the A/B baselines are Replays of the same log with the PR's change removed.
 
 
+## 2026-12-08: squash audit of SFD-O4 log115 and the throw quad's log21
+
+Which commits on top of Andy's PRs these two topup6 flights ran, and so
+may fold into the commit they fix (rule as on 11-13 and 12-05).
+Candidates: the beta's EKF commits authored since 11-13, the window of
+log114's audit, and #34942's later commits, since log115's crash came to
+rest after a clipped impact, its own case. Evidence is Replay of the
+as-flown build (`02e1234be4`, the code of `362ecfb687`) with the one
+commit reverted at the tip; the base reproduces both flights to float
+rounding, and "acted" means a re-run core or an EKF3 message differs.
+Vehicle code is judged from the logs' messages. Hashes are the PR
+branches', beta hashes in brackets.
+
+| PR | Acted on these logs | Fold |
+|---|---|---|
+| #33507 | the on-ground bias gate (`2b3d2c0145`, beta `7f5b248989`): on log21, after the disarm with the range finder reading again, the AGL KF height moves 0.12 m and 0.09 m/s without it, the main height 1 mm | `2b3d2c0145` into the bias estimate `38df56c770`, tests `79e11816d0` and `b32ef70b3c` into `221ccecf23`; it moves back past four build option commits; nothing is stacked on #33507 |
+| #33585 | the arming warning under an 11 m range finder (`018681381c`, beta `ade89bd648`): without it both logs warn "rangefinder max 15m, flow above may drift" 5 s into boot; with it the check at arming stays quiet at 15 m. The warning at arming never went out | `018681381c` into `309bda65b2`, which added the warning, test `63f42ce809` into `569b9487e6`; a message only. Moves #34380, which carries #33585 |
+| #32553 | dropping the terrain offset reopen message (`987982e519`, beta `51400ebde3`): without it both logs print "terrain offset reopened after takeoff" for each core at take-off | `987982e519` into `a773bfa93f`, test `f74c0e33d6` into `a3ec1e8016`; a message only |
+
+Flown for the first time, nothing to fold: #35366 (three code commits and
+a test, the PR's whole rework) and #35472 with #34642, on log21's eight
+lane switches (entry below). Both PRs already hold their fixes in their
+commits; the beta's copies from topups 3 and 4 go at the next refresh.
+#35472's PID notch refresh (`29ebec007c` on the beta) runs every second,
+but no refresh that landed on a switch shows.
+
+Ran with no difference, so not flown by these flights: #33585's range
+finder height hold and `EK3_RNG_USE_HGT` hold (`4971a50829`,
+`f30e5ba492`), though log21 switched range finder height in twice;
+#34380's flat ground as range finder height ends (`e112f31ab8`); #34292's
+airborne range hold (`d553bea4b5`); #34942's rest re-check
+(`641c394960`), 2 m clip (`3b18c31536`), static yaw commits
+(`94c61b4ee7`, `f0e13ec46c`) and Z gyro bias across the EKF's own reset
+(`a670655d44`), through log115's crash; #35312's range at the sensor
+(`609d42682f`); #32768's datum reset on any core (`a34447d14a`); #35471
+(`ecae1cc785`), the flow usable each time aiding started; #35147's
+tilt-withheld time (`615fed08c3`); #33484's steady range copy
+(`00b9da7fd4`); #35307's deferrals and range restart (`dcd527d0d8`,
+`67a26a3c75`, `8104662ba4`).
+
+Not run: #33585's flat ground under range finder height (`0f3232f01e`;
+needs `EK3_SRCn_POSZ` 2, and both fly 1); #34380's flow height limit
+under range finder height (`21da65de1d`; no flow lane flew the vehicle);
+#35312's landed hold (`3d05b4207a`; no flow fused while landed and
+armed); #35147's set waits (`e4c5d60325`, `2ab827615d`; aiding started
+only on the ground); #33484's new range reading (`967338cec2`; no lockout
+reset); #35307's recovery (`24000bc23a`, `18f2e3a0df`; `EK3_OPTIONS` bit
+3 set on both); #34942's armed height check (`1090e8f050`; a pre-arm
+check, nothing refused); #32768's in-air re-arm; any throw, VALT or
+pending arm.
+
+Found on these flights: #34942's reset at rest (`74d959814d`, the PR's
+own case) fired twice on log115, at 260.6 and 264.6 s, once the crash's
+impact (clip counters 0 to 226 and 234) had come to rest. The beta's
+local adaptations to #33507's AGL KF hold (`03e8a388d4` and its
+neighbours) change both logs from 5 s when reverted, as code the rest
+sits on would; they are no PR's.
+
+
 ## 2026-12-08: the TBS_LUCID_H7 throw quad, log21, Loiter with lane switches and #35570 on
 
 Build `f5dcbedb` (topup6), boot 109, the throw quad's first flight since

@@ -25,6 +25,52 @@ the round was never triaged.
 
 ---
 
+## 2026-12-08: #33507, #33585 with #34380, and #32553 squashed after the log115/log21 audit, pushed
+
+The squash audit of SFD-O4 log115 and the throw quad's log21
+(`FLIGHT_VALIDATION.md`, 2026-12-08) found one commit on top of each of
+three PRs run by those flights. Each is folded into the commit it fixes,
+its message carried into that commit's with the flight that ran it, and
+its tests into the test commit they extend.
+
+- #33507: the on-ground bias gate (`2b3d2c0145`) into the bias estimate
+  (`38df56c770`, now `c21aaa2cb9`), moved back past four build option
+  commits; its two tests into `221ccecf23` (now `87574b35fc`), whose
+  floor subtest figures are now the armed ones.
+- #33585: the arming warning (`018681381c`) into `309bda65b2` (now
+  `ed0b69e2c2`), whose last paragraph described the 20 m warning at boot;
+  its test (`63f42ce809`) into `569b9487e6` (now `234aa3a382`), by hand
+  at two conflicts: that commit's own `ekf_flags()` and
+  `wait_terrain_loaded`, which `ff549edd4b` later shares out. #34380,
+  which carries #33585, restacked on it.
+- #32553: the reopen message drop (`987982e519`) into `a773bfa93f` (now
+  `63e3bcd391`), and its XKF5 test (`f74c0e33d6`) into `a3ec1e8016` (now
+  `c583bb5b92`).
+
+Checks:
+
+- Every tree is identical to its old head; #33585's also at the commit
+  after the hand-resolved one, against the old `63f42ce809`.
+- Copter SITL builds at each of the eleven commits whose code changed.
+- At the folded test commits OpticalFlowAGLKalmanFilter and
+  OpticalFlowAGLKfFloorVelocity (#33507) and EK3_OptflowAboveRangefinder
+  (#33585) pass.
+- check_branch_conventions passes on all four, and no PR description
+  cites a rewritten hash.
+
+Pushed to `andyp1per` from this clone with the old heads as leases.
+Backups are at `pre-squash/<PR>-1208`.
+
+| PR | old head | new head |
+|----|----------|----------|
+| #32553 | `987982e519` | `c583bb5b92` (4 -> 2) |
+| #33507 | `8c12507850` | `2cef512e8d` (25 -> 22) |
+| #33585 | `a0b981f17e` | `4a2f53305b` (27 -> 25) |
+| #34380 | `2b1e09671f` | `decd568940` (37 -> 35) |
+
+`applied.lock` no longer matches these heads, so `refresh.sh changed`
+will list them; their trees are unchanged.
+
 ## 2026-12-07: #33484's flown restarts folded, the flow stack pushed
 
 The rest of the log114 squash audit, restacked on 2026-12-05. #33484's
