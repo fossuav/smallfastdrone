@@ -107,6 +107,39 @@ fix. Folded into the unflown reset commit and force-pushed `ada96ee43d`,
 description updated. Record: `../ardupilot-pr-analysis/34362/` (`c88fba6`,
 not yet pushed).
 
+#34362, later: AP-Review (COMMENT, at `05e7cea0c2` and `18d63c4cf5`) found
+the height reset step taken from before an EKF height outage, so a
+descent during it went with the step. Now measured from the previous
+update's height, given or withheld, as AC_PosControl does;
+TouchdownGroundEffectHeightOutage fails on `18d63c4cf5` and with no reset
+handling, passes on the fix. Folded into the unflown reset commit,
+force-pushed `ada96ee43d`, description updated.
+
+#34380 and #33568, the height-limit question: rmackay9 suggested on
+#33585 removing the flow height limit once flow navigation carries on
+above the range. Measured in SITL against master and the old head: the
+full removal matches the old head wherever the range finder reaches near
+its maximum, but a 2 m range finder (too short for the flat-ground
+fallback) climbed to 37 m and lost relative position at 14 m where
+master holds it at 1 m, and EKF2 has no navigation above the range.
+Andy chose to keep the limit only there: EKF3 now drops it with a usable
+height source and `RNGFND1_MAX` of 2.86 m or more, one condition in
+place of the lift and band. Pushed `893ca338bc` (force), title,
+description and a comment to rmackay9 posted. Full SFD set on the beta
+with the change: 167 of 170, the failures tests of the old design and
+ThrowTossFlowLostHoldsPosition, which fails 2 of 5 on the unchanged beta
+too. AP-Review then blocked on a range finder short of its configured
+maximum (27.5 m on 40 m climbs on); answered as an accepted trade-off
+(issuecomment-7563835310), waiting on a maintainer. #33568 still lands
+after #33585 and #34380; its fall back test passes with the change.
+Records: `../ardupilot-pr-analysis/34380/` and `33568/` (`2dc5b74`,
+`1a8ad69`).
+
+Not raised yet: Copter's EKF failsafe returns at once without an EKF
+origin, so a flow vehicle with no origin that loses relative position
+gets no failsafe; the hyperbolic analog range finder clamps an
+over-range reading to its maximum and reports it Good.
+
 Open: the verbal outcomes for the rest of the dev call list.
 
 ## 2026-12-08 (evening): rebase sweep, 15 PRs rebased onto master and pushed

@@ -88,7 +88,7 @@
 35471   # EKF3: start flow aiding only on a usable flow sample, not on any report (interaction review 2026-11-28; carries #33484's two SIM_FLOW_QUAL commits, which drop by patch-id); opened 2026-11-30
 33543   # AP_Param loaded defaults count
 33568   # Optical flow relative-aiding fallback on GPS loss
-34380   # EKF3: lift the flow height limit where flow nav carries on above it (#33568 relies on it for its fall back)
+34380   # EKF3: drop the flow height limit where flow nav carries on above it (#33568 relies on it for its fall back)
 34942   # EKF3: the on-ground height check works again and applies in aided modes, and a vertical velocity left by a clipped impact is reset once the vehicle is still (the T25 drops that re-armed and climbed in VALT). 2a52c965e2: the rework, the static yaw reference fix, and no reset at rest while a measured velD is fused; on by default
 33879   # FFT notch tune: persist the tracking mode and name the notch used
 34209   # EKF3: do not learn XY accel bias in unaided flight

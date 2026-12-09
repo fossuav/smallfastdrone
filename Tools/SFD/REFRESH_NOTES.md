@@ -2008,6 +2008,19 @@ After:
 
 ### Owed, not tied to one refresh
 
+- #34380 was reworked on 2026-12-09 (head `893ca338bc`): the dynamic lift
+  and short-reach band are gone, and EKF3 drops the flow height limit
+  wherever there is a usable height source and `RNGFND1_MAX` is 2.86 m or
+  more. The beta still carries the old design; the next refresh picks up
+  the new head, which removes FlowCeilingBacksDownIntoRange,
+  FlowCeilingShortRangeFinder and FlowCeilingClimbsOutOnRangeHeight, adds
+  OpticalFlowShortRangeFinderLimit, and moves EK3_OptflowAboveRangefinder's
+  bit 2 leg and #35014's EK3_FlowHeightLimitAfterRangeFallback to a 2 m
+  range finder. A full SFD run with the condition on the beta passed
+  167 of 170 (`3092e67d2d`, scratch, deleted).
+- ThrowTossFlowLostHoldsPosition fails about 2 runs in 5 on the beta
+  `c91baa2cd8` as it is ("Did not change mode"), seen 2026-12-09.
+
 - #34362 gained four commits on 2026-12-09 (head `ada96ee43d`): the takeoff
   altitude follows EKF height resets, measured one update apart; a height
   the EKF withholds is unknown; and their tests HeightReset, NoHeight and
