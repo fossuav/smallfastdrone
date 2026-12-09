@@ -140,6 +140,27 @@ origin, so a flow vehicle with no origin that loses relative position
 gets no failsafe; the hyperbolic analog range finder clamps an
 over-range reading to its maximum and reports it Good.
 
+The stuck landing after a high flow climb is back. After a 45 s full-stick
+climb to about 120 m on flow, 4 of 8 LANDs on #34380's head reach the
+ground and do not disarm, 6 of 8 with #34292's fix added: flow fused
+within centimetres of the ground at touchdown drags a position loosely
+coupled to the velocity after the long flow-only flight, LAND's target
+does not follow and the land detector never completes. FLOW_ALT_MIN at
+0.15 m (ground clearance + 5 cm) or 0.3 m clears it, 8 of 8 each. The
+floor that covered it went when #34292 was re-scoped onto #35077, and
+FLOW_ALT_MIN defaults to 0. #34380's description and archive record were
+corrected (they had credited #34292). Taken to rmackay9: an automatic
+floor or a non-zero default, ahead of #33585 and #34380. Records:
+`../ardupilot-pr-analysis/34292/`, `34380/` (`c6a53d7`, `ab15235`,
+`2fb3ee4`).
+
+#32391: rmackay9's #32713 was closed on 2026-04-14 (plane uses for the
+safety switch check), and he then agreed to a stand-alone bit. Level
+moved to bit 21, as on SFD 4.7.0, with `CHECK_LAST` at 22, the failure
+reported under LEVEL, and ArmLevelCheck added (fails on master and on
+the old head). Force-pushed `c15eaa1ddf`, description rewritten. Record
+`c2aaff4`.
+
 Open: the verbal outcomes for the rest of the dev call list.
 
 ## 2026-12-08 (evening): rebase sweep, 15 PRs rebased onto master and pushed

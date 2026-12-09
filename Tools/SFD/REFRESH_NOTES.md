@@ -2008,6 +2008,20 @@ After:
 
 ### Owed, not tied to one refresh
 
+- The beta fleet has no flow floor at touchdown. Since #34292's re-scope
+  onto #35077 (refresh of 2026-11-18) FLOW_ALT_MIN replaced the floor at
+  the range finder's ground clearance + 5 cm, and no SFD board sets it,
+  so it is 0, off. After a long flow flight above the range a LAND can
+  sit on the ground undisarmed (SITL: 4 of 8 at 0, 8 of 8 clean at
+  0.15 m; `../ardupilot-pr-analysis/34292/`). Until upstream gets a floor
+  or a default, set FLOW_ALT_MIN per airframe to RNGFND1_GNDCLEAR +
+  0.05 m in the boards' defaults, and fly a high flow landing before
+  promoting.
+- #32391 moved Level back to ARMING_SKIPCHK bit 21 (`c15eaa1ddf`), where
+  SFD 4.7.0 had it. The 4.7.2 and 4.7.3 betas used bit 9, so a skip set
+  there is lost at the next refresh and the lean check comes back; say
+  so in the release notes. No SFD board default sets either bit.
+
 - #34380 was reworked on 2026-12-09 (head `893ca338bc`): the dynamic lift
   and short-reach band are gone, and EKF3 drops the flow height limit
   wherever there is a usable height source and `RNGFND1_MAX` is 2.86 m or
