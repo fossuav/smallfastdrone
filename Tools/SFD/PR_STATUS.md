@@ -25,6 +25,58 @@ the round was never triaged.
 
 ---
 
+## 2026-12-09: dev call comments; #34933 answered with Replay evidence, pushed
+
+Taken to the 12-09 dev call: #34933, #34362, #35146, #35471, #34783 for
+merging; #34457/#33507 and #35014/#33585 to ask rmackay9 what he still
+needs; #33568's height-limit question. Written comments that followed:
+
+- #34933: rmackay9 asked for `uint16_t` loop indices; peterbarker for an
+  autotest that fails before and passes after, and passes before #33498.
+- #34362: peterbarker asked whether the takeoff point should follow
+  AC_PosControl's reset method (`MoveTarget`/`MoveVehicle`).
+- #35146: peterbarker noted Andy will find a more mainline test, without
+  throw mode.
+- #33484: rmackay9 split SIM_FLOW_QUAL into his #35599, which carries our
+  two commits patch-identical; #33484 and #35471 drop them by patch-id once
+  it merges.
+
+#34933, done:
+
+- `uint16_t` folded into the PR's one commit: `47d399e569` -> `3607ed983c`
+  (same base `6743a33579`), force-pushed with the lease on the old head.
+  Its instrumented replay is identical to the old head's.
+- SITL cannot reproduce the hand-launch failure (#34932), so the flight
+  that found it was replayed through master before #33498 (`3e5edb9d5a`),
+  with it (`2ddafaf0ed`), at the PR's base and with the fix, with a counter
+  on `FinishFusion()` refusals and an LDL^T check of P after every update:
+  0 refused / 661 to disarm (2472 to the end) / identical / 0, and the
+  fix keeps #33498's point (in-flight Z gyro bias -1.23..+1.49 deg/s
+  before #33498, at most 0.11 with the fix). Posted with a figure:
+  https://github.com/ArduPilot/ardupilot/pull/34933#issuecomment-7547075219
+- Then four SITL flights of master's tests on `3607ed983c` with
+  `--replay`: `OpticalFlowLimits` (compass yaw) replays bit-identically
+  through the fix and the base; the three `FlowGyroZBiasNoYawReference`
+  cases replay only through the fix (the GPS-yaw-lost log not exactly
+  through either), and the base leaves P indefinite for 386, 701 and 255
+  updates, the fix for none. No update refused in SITL. Posted:
+  https://github.com/ArduPilot/ardupilot/pull/34933#issuecomment-7547588390
+- Record, figure, logs and scripts: `../ardupilot-pr-analysis/34933/`
+  (`5a92cec`, `c3b3a15`). Its `clean_bin.py` drops the replayed XKF4/XKFA
+  records whose master lengths differ from the beta log's FMT, so the
+  replayed XKF1 of an SFD log on master parses (REPLAY_LOGS.md had recorded
+  that it did not).
+
+Found along the way, not this PR: every SITL flow flight has 9-21 updates
+at boot that leave P indefinite, the same with and without #34933, after
+yaw, position/height and declination fusion: the `FuseVelPosNED()`
+short-form update #34932 mentions. Not yet raised upstream.
+
+Open: #34362's reply (the takeoff point is a record of where the vehicle
+was, so it follows the estimate whatever the mode; a vertical reset is the
+same gap for `takeoff_alt_m`), #35146's mainline test, and the verbal
+outcomes for the rest of the dev call list.
+
 ## 2026-12-08 (evening): rebase sweep, 15 PRs rebased onto master and pushed
 
 Master at `9eebb3a8b2`. 84 PRs in the manifest: 28 merged, 56 open, 18 of
