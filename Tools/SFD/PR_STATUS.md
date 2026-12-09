@@ -97,7 +97,15 @@ stopping.
 
 #34362: reply posted, a vertical reset and unknown height handled, the
 per-reference heights given their own names (STYLE-13 in aap), title and
-description rewritten, pushed `18d63c4cf5`. Its archive record is owed.
+description rewritten, pushed `18d63c4cf5`. AP-Review then asked (COMMENT,
+one should-fix) for the reset step to survive a height outage: it was
+measured from the last height the EKF gave, so a descent during the outage
+went with it. Now measured from the previous update's height, given or
+withheld, as AC_PosControl does; `TouchdownGroundEffectHeightOutage`
+fails on `18d63c4cf5` and on a build with no reset handling, passes on the
+fix. Folded into the unflown reset commit and force-pushed `ada96ee43d`,
+description updated. Record: `../ardupilot-pr-analysis/34362/` (`c88fba6`,
+not yet pushed).
 
 Open: the verbal outcomes for the rest of the dev call list.
 

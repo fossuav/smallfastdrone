@@ -2008,6 +2008,12 @@ After:
 
 ### Owed, not tied to one refresh
 
+- #34362 gained four commits on 2026-12-09 (head `ada96ee43d`): the takeoff
+  altitude follows EKF height resets, measured one update apart; a height
+  the EKF withholds is unknown; and their tests HeightReset, NoHeight and
+  HeightOutage. The beta does not carry them yet; the next refresh picks
+  them up with the PR head.
+
 - #35146 gained `EK3_NoHorizontalSourceReportsNoPosition` (`28dadbece9`,
   2026-12-09), which the beta does not yet carry. The next refresh picks it
   up with the PR head; check it on the beta, where #32514 changes when the
