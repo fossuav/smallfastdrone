@@ -72,10 +72,34 @@ at boot that leave P indefinite, the same with and without #34933, after
 yaw, position/height and declination fusion: the `FuseVelPosNED()`
 short-form update #34932 mentions. Not yet raised upstream.
 
-Open: #34362's reply (the takeoff point is a record of where the vehicle
-was, so it follows the estimate whatever the mode; a vertical reset is the
-same gap for `takeoff_alt_m`), #35146's mainline test, and the verbal
-outcomes for the rest of the dev call list.
+#35146, done: rmackay9 asked at the call why the EKF should not keep
+aiding while it can, so the test had to show master doing harm, not the PR
+stopping.
+
+- `EK3_NoHorizontalSourceReportsNoPosition` (`28dadbece9`, fast-forward
+  from `718eed6734`): a copter holding in LOITER on GPS switches to a
+  compass and baro set with a 0.3 m/s/s accel bias the EKF has not
+  learned. Master reports a position as valid for 6.8-7.0 s after the
+  switch, its error growing to 8.1-8.2 m, and AHRS gives one for 15 s,
+  while LOITER holds on it until the variance failsafe lands the copter;
+  the PR reports none. Fails on master, passes on the PR, two runs each
+  on the committed test (nine more on earlier versions).
+- Where the copter lands does not discriminate (master 5.8 and 12.5 m
+  from the switch, the PR 4.0 and 15.5 m, ideal IMU and bias): in LAND
+  without a position it drifts on either build. A first probe that had
+  the PR landing within 0.2 m was a broken sampling loop.
+- Three Codex cold reads on the test, findings taken or rejected in the
+  record. Comment posted
+  (https://github.com/ArduPilot/ardupilot/pull/35146#issuecomment-7553087826),
+  description rewritten to open with the LOITER case.
+- Record and SITL logs: `../ardupilot-pr-analysis/35146/` (`9db3430`,
+  `1db1cb0`, not yet pushed).
+
+#34362: reply posted, a vertical reset and unknown height handled, the
+per-reference heights given their own names (STYLE-13 in aap), title and
+description rewritten, pushed `18d63c4cf5`. Its archive record is owed.
+
+Open: the verbal outcomes for the rest of the dev call list.
 
 ## 2026-12-08 (evening): rebase sweep, 15 PRs rebased onto master and pushed
 

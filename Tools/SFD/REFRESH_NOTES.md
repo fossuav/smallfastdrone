@@ -2008,6 +2008,12 @@ After:
 
 ### Owed, not tied to one refresh
 
+- #35146 gained `EK3_NoHorizontalSourceReportsNoPosition` (`28dadbece9`,
+  2026-12-09), which the beta does not yet carry. The next refresh picks it
+  up with the PR head; check it on the beta, where #32514 changes when the
+  EKF failsafe trips (LOITER still needs a position, so the test's wait for
+  LAND should hold).
+
 - #34363 is closed and prs.txt carries rmackay9's #35524 in its place
   (2026-12-08). The beta logs XKF5 and XKFA for every core; with #35524 the
   other cores log them only under EK3_AFFINITY or EK3_SRC_OPTIONS bit 3,
