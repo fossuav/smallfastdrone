@@ -124,8 +124,9 @@ EK3_OptflowShortRangeFinderAboveRange fails on the old head and with the
 gate kept. #35614 v16 `bad8eb3031` pushed with it: OpticalFlowFocusAlt
 needed SIM_TERRAIN 0 (it failed every time where terrain tiles are
 cached), and FLOW_ALT_MIN's wording for touchdown to land complete.
-#34380's title, description and a reply to AP-Review's blocking finding
-drafted, not posted. Records `../ardupilot-pr-analysis/34380/`, `35614/`.
+#34380's title and description posted, and the reply to AP-Review's
+blocking finding (SFD Review header):
+https://github.com/ArduPilot/ardupilot/pull/34380#issuecomment-7585463962 Records `../ardupilot-pr-analysis/34380/`, `35614/`.
 
 #35615 opened (`9d0932a4eb`, full self-review): Copter's EKF failsafe
 no longer returns when the AHRS has no origin, so a flow copter with no
