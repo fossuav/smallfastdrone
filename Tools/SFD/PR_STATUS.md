@@ -161,6 +161,19 @@ reported under LEVEL, and ArmLevelCheck added (fails on master and on
 the old head). Force-pushed `c15eaa1ddf`, description rewritten. Record
 `c2aaff4`.
 
+#35614 opened for the stuck landing, Andy's design: FLOW_ALT_MIN -1 on
+Copter and Heli, which EKF3 reads as 0.05 m above the range it holds on
+the ground at the range finder's ground clearance; 0 still turns it
+off, and the default sits in the parameter table so a stored 0 stays.
+Four commits on master at `a44984e5e6`, full self-review (APPROVE). SITL:
+the high landings on #34380's head with it 8 of 8 (4 of 8 at 0),
+in-range LOITER and LAND landings unchanged, OpticalFlowFocusAlt fails
+on master. Position offsets are not applied, by design: an earlier
+version that corrected for them broke Replay with an unused RNGFND1.
+On master the stuck landing has not been seen; the description says it
+needs #34380. Not in `prs.txt`: the beta still has FLOW_ALT_MIN at 0
+unless an airframe sets it. Record `0cc9f67`.
+
 Open: the verbal outcomes for the rest of the dev call list.
 
 ## 2026-12-08 (evening): rebase sweep, 15 PRs rebased onto master and pushed
