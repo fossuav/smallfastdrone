@@ -42,6 +42,7 @@
 34456   # EKF3: refuse a source set selection under EK3_SRC_OPTIONS bit 3 (rewritten 2026-11-24 at a2c786613f; the beta's earlier lane-moving form is pre-rewrite/34456). A source set switch under bit 3 no longer moves the lane: use 35366 [merged to master 2026-11-26, not in 4.7]
 32398   # Customizable ARM_DELAY [merged to master 2026-11-26, not in 4.7]
 35524   # rmackay9: XKF5 and XKFA for the other cores only under EK3_AFFINITY or per-core sources (EK3_SRC_OPTIONS bit 3), with comments on every EKF3 log function. Replaces our #34363 (closed 2026-12-08), which logged every core always; SFD flies per-core sources, so its logs keep every core [merged to master 2026-12-08, not in 4.7]
+35599   # rmackay9: SIM_FLOW_QUAL, our two SITL and AP_OpticalFlow commits split out of #33484, patch-identical, with his OpticalFlowQuality test. #33484's stack and #35471 dropped their copies when rebased onto master on 2026-12-10 [merged to master 2026-12-09, not in 4.7]
 
 # --- In review ---
 31005   # Fence: min alt disarm (still open despite the old "merged" label)
@@ -85,7 +86,7 @@
 35307   # EKF3: recover a single-axis flow lockout without the AGL KF, from the terrain estimate or the range height (stacks on #35147); opened 2026-11-20
 35308   # EKF3: average the flow samples between measurements rather than keep one in 50 ms (on #33484's stack needs the quality fixup in REFRESH_NOTES); opened 2026-11-20
 35312   # EKF3: hold a landed flow lane's velocity variance at the stillness assumption (stacks on #35307; on the beta takeOffDetected is movedSinceArming and Pmut is P); opened 2026-11-20
-35471   # EKF3: start flow aiding only on a usable flow sample, not on any report (interaction review 2026-11-28; carries #33484's two SIM_FLOW_QUAL commits, which drop by patch-id); opened 2026-11-30
+35471   # EKF3: start flow aiding only on a usable flow sample, not on any report (interaction review 2026-11-28; its SIM_FLOW_QUAL now comes from #35599, listed above); opened 2026-11-30
 33543   # AP_Param loaded defaults count
 33568   # Optical flow relative-aiding fallback on GPS loss
 34380   # EKF3: drop the flow height limit where flow nav carries on above it (#33568 relies on it for its fall back)

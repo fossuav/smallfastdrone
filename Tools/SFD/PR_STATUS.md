@@ -81,8 +81,9 @@ mergeable afterwards.
 | #32768 | `1f5b43d7fc` (42) | `7820b173ff` (42) |
 | #32972 | `442a65ff36` (48) | `ed3f3c58fd` (48) |
 
-Descriptions drafted, not posted: #33484's SIM_FLOW_QUAL line now cites
-#35599; #35471's "drop out when either merges" bullet goes.
+Descriptions updated: #33484's SIM_FLOW_QUAL line now cites #35599;
+#35471's "drop out when either merges" bullet is gone. prs.txt lists
+#35599 among the merged PRs, since #33484 no longer brings its commits.
 
 ## 2026-12-09: dev call comments; #34933 answered with Replay evidence, pushed
 
