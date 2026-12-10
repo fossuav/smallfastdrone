@@ -91,7 +91,7 @@
 33543   # AP_Param loaded defaults count
 33568   # Optical flow relative-aiding fallback on GPS loss
 35614   # Copter: FLOW_ALT_MIN defaults to 0.05 m above the downward range finder's GNDCLR, set once before arming (rmackay9 agreed 2026-12-10); the stuck landing after a long flow climb that #34380 allows. Unflown: an airframe with no stored FLOW_ALT_MIN (FLOW_HGT_MIN at index 9 on older SFD builds) changes from 0 to the default; opened 2026-12-09, redesigned 2026-12-10
-34380   # EKF3: drop the flow height limit where flow nav carries on above it (#33568 relies on it for its fall back; stacks on #35614 since 2026-12-10, whose commits it carries)
+34380   # EKF3/AC_Avoid: the optical flow height limit removed (rmackay9 against keeping it for EKF2), and the flat-ground fallback takes any range finder maximum (the 2.86 m gate gone); full removal pushed 2026-12-10 at ebaea0fa7e. Stacks on #35614 and #35615, whose commits it carries (#33568 relies on it for its fall back). Unflown
 34942   # EKF3: the on-ground height check works again and applies in aided modes, and a vertical velocity left by a clipped impact is reset once the vehicle is still (the T25 drops that re-armed and climbed in VALT). 2a52c965e2: the rework, the static yaw reference fix, and no reset at rest while a measured velD is fused; on by default
 33879   # FFT notch tune: persist the tracking mode and name the notch used
 34209   # EKF3: do not learn XY accel bias in unaided flight

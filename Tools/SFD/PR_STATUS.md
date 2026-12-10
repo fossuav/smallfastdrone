@@ -115,6 +115,18 @@ down; EKF2 and a range finder short of its configured maximum lose
 position about 13 m above their reach. Andy's plan: the no-origin EKF
 failsafe first, then #34380 back to a full removal with the gate.
 
+#34380 reworked as the full removal and force-pushed `6220b4de84` ->
+`ebaea0fa7e` (43 commits): the limit out of AC_Avoid, AHRS, EKF2 and
+EKF3, the 2.86 m gate dropped, and stacked on #35615 as well, so the EKF
+failsafe runs without an origin where flow navigation cannot carry on.
+28 of 28 tests at the head, every commit builds, the new
+EK3_OptflowShortRangeFinderAboveRange fails on the old head and with the
+gate kept. #35614 v16 `bad8eb3031` pushed with it: OpticalFlowFocusAlt
+needed SIM_TERRAIN 0 (it failed every time where terrain tiles are
+cached), and FLOW_ALT_MIN's wording for touchdown to land complete.
+#34380's title, description and a reply to AP-Review's blocking finding
+drafted, not posted. Records `../ardupilot-pr-analysis/34380/`, `35614/`.
+
 #35615 opened (`9d0932a4eb`, full self-review): Copter's EKF failsafe
 no longer returns when the AHRS has no origin, so a flow copter with no
 GPS gets it as one with an origin does. `EKFFailsafeNoOrigin` fails on
