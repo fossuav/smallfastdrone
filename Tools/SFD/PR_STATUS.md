@@ -81,6 +81,20 @@ mergeable afterwards.
 | #32768 | `1f5b43d7fc` (42) | `7820b173ff` (42) |
 | #32972 | `442a65ff36` (48) | `ed3f3c58fd` (48) |
 
+#35614 redesigned after Andy's talk with rmackay9 (a default set at
+startup, ground clearance plus 5 cm, documented): Copter sets
+FLOW_ALT_MIN's default once, in `read_rangefinder()` the first time a
+downward range finder exists while disarmed (DroneCAN backends appear on
+the first reading, after CAN has started, so a default at init varied
+by boot; Andy chose this over documenting or skipping DroneCAN). EKF and
+DAL commits dropped. Full self-review, APPROVE; the review found the
+test left 1.55 stored for the next test in a CI session (fixed and shown
+in one SITL session) and refuted an on-ground EKF failsafe. Force-pushed
+`a44984e5e6` -> `60935eaa0d`; title and description drafted, not yet
+posted. The 12-09 record's "a boot-time default loses a stored 0" was
+wrong for ground stations (PARAM_SET forces the save); corrected in
+`../ardupilot-pr-analysis/35614/` (`cf5489c`). Still not in `prs.txt`.
+
 Descriptions updated: #33484's SIM_FLOW_QUAL line now cites #35599;
 #35471's "drop out when either merges" bullet is gone. prs.txt lists
 #35599 among the merged PRs, since #33484 no longer brings its commits.
