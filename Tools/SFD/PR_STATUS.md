@@ -90,10 +90,10 @@ by boot; Andy chose this over documenting or skipping DroneCAN). EKF and
 DAL commits dropped. Full self-review, APPROVE; the review found the
 test left 1.55 stored for the next test in a CI session (fixed and shown
 in one SITL session) and refuted an on-ground EKF failsafe. Force-pushed
-`a44984e5e6` -> `60935eaa0d`; title and description drafted, not yet
-posted. The 12-09 record's "a boot-time default loses a stored 0" was
+`a44984e5e6` -> `60935eaa0d`. The 12-09 record's "a boot-time default loses a stored 0" was
 wrong for ground stations (PARAM_SET forces the save); corrected in
-`../ardupilot-pr-analysis/35614/` (`cf5489c`). Still not in `prs.txt`.
+`../ardupilot-pr-analysis/35614/` (`cf5489c`). Title and description
+posted; added to `prs.txt` after #34380 at Andy's word.
 
 Descriptions updated: #33484's SIM_FLOW_QUAL line now cites #35599;
 #35471's "drop out when either merges" bullet is gone. prs.txt lists
