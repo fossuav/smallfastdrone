@@ -25,6 +25,65 @@ the round was never triaged.
 
 ---
 
+## 2026-12-10: #35599 merged; flow stack restacked, five conflicts rebased, pushed
+
+rmackay9's #35599 (SIM_FLOW_QUAL, our two commits patch-identical plus his
+OpticalFlowQuality test) merged 2026-12-09. #33484's stack and #35471
+carried the two commits; they drop by patch-id. Of the open manifest PRs,
+five conflicted with master `e14e58d0f3`: #32391, #32768, #32972, #34696
+and #35471. 18 other open PRs of ours conflict and are not in the
+manifest; left alone.
+
+Rebuilt by cherry-pick as `rb1210/<PR>` in `../pr-rebase-1210`, rerere
+off. Resolutions:
+
+- #35471: its test registration beside #35599's OpticalFlowQuality, union.
+- #32391: master's rebalanced Copter buckets (`0d59c702e7`) moved the list
+  it registered in; ArmLevelCheck now follows ArmSwitchAfterReboot in
+  tests1e. Its branch had been force-pushed on 12-09 onto its old base.
+- #34696: FS_OPTIONS doc, master's bit 2 now "Guided or Follow" (#31412);
+  kept with the PR's bit 6.
+- #32768 (pure rebase, with #32972): its QuadPlane registration beside
+  KalaupapaCanyonRun and VTOLMissionItemTypes, union. #32972 carries the
+  resolved commit and its own six.
+
+Checks:
+
+- The flow stack trees equal master merged with the old head; the five
+  conflicted ones do outside the conflicted file. Range-diff changes only
+  the resolved commits and drops the two SIM_FLOW_QUAL commits.
+- Copter SITL at every head, replay at every EKF head, plane at #35471,
+  #32391, #32972 and #35312, blimp at #32972; single-precision replay and
+  AP_DAL_Standalone at #35471, #32972 and #35312. #34630 onwards change
+  the waf configure options, so they need a reconfigure.
+- Pass: EK3_FlowNoUsableSampleNoAiding and OpticalFlowQuality (#35471),
+  ArmLevelCheck, EKFFailsafeRestoreMode, QuadPlane
+  AmslAltPreservedAfterUpdateHomeAtDifferentElevation (#32972),
+  OpticalFlowQuality and EK3_FlowAxisLockoutRecovery (#33484),
+  OpticalFlowQuality, EK3_FlowAxisLockoutRecovery,
+  EK3_FlowVelocityAtAidingStart and OSDEKFLanes (#35312).
+- check_branch_conventions and flake8 pass on all ten; all ten merge
+  cleanly with the later master `2def6cfed0` (board additions only).
+
+Pushed in one atomic push, leases pinned to the old heads; all ten
+mergeable afterwards.
+
+| PR | old head (commits) | new head (commits) |
+|----|----|----|
+| #33484 | `6c5552db49` (19) | `a0078290ef` (17) |
+| #34630 | `c34aebb479` (49) | `5a24d2cebb` (47) |
+| #35147 | `1eb09471cc` (57) | `30fab140ac` (55) |
+| #35307 | `1b153e02e0` (68) | `933c9f149a` (66) |
+| #35312 | `8590b717ac` (72) | `47e4fc2781` (70) |
+| #35471 | `8250f3e021` (4) | `410eb5fb38` (2) |
+| #32391 | `c15eaa1ddf` (3) | `d6ad4a2305` (3) |
+| #34696 | `89a96878eb` (5) | `cdad2e8bd0` (5) |
+| #32768 | `1f5b43d7fc` (42) | `7820b173ff` (42) |
+| #32972 | `442a65ff36` (48) | `ed3f3c58fd` (48) |
+
+Descriptions drafted, not posted: #33484's SIM_FLOW_QUAL line now cites
+#35599; #35471's "drop out when either merges" bullet goes.
+
 ## 2026-12-09: dev call comments; #34933 answered with Replay evidence, pushed
 
 Taken to the 12-09 dev call: #34933, #34362, #35146, #35471, #34783 for
