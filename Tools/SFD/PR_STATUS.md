@@ -93,7 +93,18 @@ in one SITL session) and refuted an on-ground EKF failsafe. Force-pushed
 `a44984e5e6` -> `60935eaa0d`. The 12-09 record's "a boot-time default loses a stored 0" was
 wrong for ground stations (PARAM_SET forces the save); corrected in
 `../ardupilot-pr-analysis/35614/` (`cf5489c`). Title and description
-posted; added to `prs.txt` after #34380 at Andy's word.
+posted; added to `prs.txt` at Andy's word.
+
+#34380 restacked on #35614 (Andy): #35614's three commits between
+#33585's 25 and #34380's own 7, base unchanged (`9eebb3a8b2`).
+Force-pushed `893ca338bc` -> `6220b4de84` (35 commits); the tree differs
+by exactly #35614's patch and range-diff marks the own commits `=`.
+Copter, plane and replay build; 16 of 17 flow and fence tests pass, and
+the high landings disarm 8 of 8 (4 of 8 before). ModeFlowHold's "HEST
+did not converge" is the stack's own flake: 1 of 5 on the old head, 0 of
+5 on the new. #33568 is not stacked on #34380 in git and is unchanged.
+In `prs.txt` #35614 now sits above #34380. #34380's description update
+drafted, not posted.
 
 Descriptions updated: #33484's SIM_FLOW_QUAL line now cites #35599;
 #35471's "drop out when either merges" bullet is gone. prs.txt lists
