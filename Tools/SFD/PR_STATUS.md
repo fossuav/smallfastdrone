@@ -106,6 +106,22 @@ did not converge" is the stack's own flake: 1 of 5 on the old head, 0 of
 In `prs.txt` #35614 now sits above #34380. #34380's description update
 drafted, not posted.
 
+#34380, rmackay9 against keeping EKF2's limit: removing the limit
+everywhere measured on `6220b4de84` and two scratch builds (record
+`../ardupilot-pr-analysis/34380/`, `86ea951`). With the flat-ground
+fallback's 2.86 m gate dropped as well, a 2 m range finder keeps
+relative position above its range and still refuses a failure low
+down; EKF2 and a range finder short of its configured maximum lose
+position about 13 m above their reach. Andy's plan: the no-origin EKF
+failsafe first, then #34380 back to a full removal with the gate.
+
+#35615 opened (`9d0932a4eb`, full self-review): Copter's EKF failsafe
+no longer returns when the AHRS has no origin, so a flow copter with no
+GPS gets it as one with an origin does. `EKFFailsafeNoOrigin` fails on
+master, passes on EKF3 and EKF2; 39 no-GPS and flow tests pass. Record
+`../ardupilot-pr-analysis/35615/` (`217cead`). Not in `prs.txt`; it
+touches the lines beside #34696's in `ekf_check.cpp`.
+
 Descriptions updated: #33484's SIM_FLOW_QUAL line now cites #35599;
 #35471's "drop out when either merges" bullet is gone. prs.txt lists
 #35599 among the merged PRs, since #33484 no longer brings its commits.
