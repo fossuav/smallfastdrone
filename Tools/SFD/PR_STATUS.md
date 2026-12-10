@@ -119,8 +119,9 @@ failsafe first, then #34380 back to a full removal with the gate.
 no longer returns when the AHRS has no origin, so a flow copter with no
 GPS gets it as one with an origin does. `EKFFailsafeNoOrigin` fails on
 master, passes on EKF3 and EKF2; 39 no-GPS and flow tests pass. Record
-`../ardupilot-pr-analysis/35615/` (`217cead`). Not in `prs.txt`; it
-touches the lines beside #34696's in `ekf_check.cpp`.
+`../ardupilot-pr-analysis/35615/` (`217cead`). Added to `prs.txt` after
+#34696 at Andy's word; it touches the lines beside #34696's in
+`ekf_check.cpp`.
 
 Descriptions updated: #33484's SIM_FLOW_QUAL line now cites #35599;
 #35471's "drop out when either merges" bullet is gone. prs.txt lists

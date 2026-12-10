@@ -67,6 +67,7 @@
 32473   # Acro bias inhibit
 32270   # VALT velocity alt-hold mode (VALT_POS_EXPO at index 30, its index on the June 4.7.0 builds; 29 is retired)
 34696   # EKF failsafe returns to Loiter or PosHold once it clears (FS_OPTIONS bit 6); after #32514 and #32270, which edit the same ekf_check.cpp
+35615   # Copter: the EKF failsafe runs without an EKF origin, so a flow copter with no GPS gets it (LAND by default on a lost position in LOITER); opened 2026-12-10. Unflown. Removes the no-origin return in ekf_check.cpp beside #34696's added lines: at refresh drop the return and keep #34696's
 33318   # AC_Loiter brake/drag feed-forward fix
 33359   # AGL KF rangefinder height switch + fuse aglKfH as the height observation
 33478   # AGL KF velocity velD fusion
