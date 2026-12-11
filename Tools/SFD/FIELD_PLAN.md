@@ -28,7 +28,9 @@ flew topup6 once the same way (log115, 2026-12-08, build `f5dcbedb`), with
 bit 7 clear; a Replay of it with bit 7 set is in `FLIGHT_VALIDATION.md`.
 It flew topup6 again on 2026-12-11 (logs 119 and 120, build `7cf9f97f`,
 the same code): two GPS Loiters with bit 7 clear, then a Loiter with bit 7
-set from boot and the flow lane primary for 148 s through the IMU switch.
+set from boot and the flow lane primary for 148 s through the IMU switch;
+then log124, a low flow-lane Loiter with `EK3_RNG_USE_SPD` 4 and
+`EK3_RNG_USE_HGT` 15.
 Before that it flew beta3 (logs 110-113, build `b9b81e77`). The throw
 quad flew topup6 once (log21, 2026-12-08): a GPS Loiter with bit 7 on and
 the `RCx_OPTION` 188 switch, no throw. No other airframe has flown 4.7.3:
@@ -156,9 +158,11 @@ lane flew SFD-O4 down to 3 cm and then 19 cm in two hard low passes. Above
 2 m/s (`EK3_RNG_USE_SPD`) or 0.9 m (`EK3_RNG_USE_HGT` 6 of 15 m) the flow
 lane's height is the baro's, which read 1-2 m wrong there; the GPS lane
 has GPS vertical velocity. In Replay `EK3_RNG_USE_SPD` 4 with
-`EK3_RNG_USE_HGT` 15 sees both descents (`FLIGHT_VALIDATION.md`,
-2026-12-11). Until a setting is chosen, keep hard manoeuvres on the flow
-lane above 2 m.
+`EK3_RNG_USE_HGT` 15 sees both descents, and SFD-O4 flies them from
+log124 (`FLIGHT_VALIDATION.md`, 2026-12-11). They cover a low pass up to
+4 m/s and 2.25 m; they cannot cover a hard nose-down pass, where the
+range finder is past its tilt limit and the baro read 1.9 m high again on
+log124 (down to 0.72 m). Keep those above 2 m on the flow lane.
 
 Next: recalibrate the compass, then set `COMPASS_MOT_X/Y/Z` to -0.69, 0.04,
 0.23 (`COMPASS_MOTCT` stays 2), the values fitted from 18 flights, and

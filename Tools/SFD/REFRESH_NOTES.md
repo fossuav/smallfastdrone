@@ -30,8 +30,9 @@ reply exists") before acting on it.
   gone. Force-pushed to `origin` the same day over `de1a64446c`.
   topup5 never flew. topup6 flew on 2026-12-08: SFD-O4 log115 with bit 7
   clear and the throw quad's log21 with it set (`FLIGHT_VALIDATION.md`);
-  and SFD-O4 again on 2026-12-11, log119 with bit 7 clear and log120 with
-  it set and the flow lane primary for 148 s.
+  and SFD-O4 again on 2026-12-11, log119 with bit 7 clear, log120 with
+  it set and the flow lane primary for 148 s, and log124 on the flow lane
+  with `EK3_RNG_USE_SPD` 4 and `EK3_RNG_USE_HGT` 15.
   - What moved since topup5: a 3-argument `get_delta_angle()` in
     AP_InertialSensor and the DAL, so SoloGimbal, EKF2 and
     `send_uart_data()` are as on the base and the AP_Mount and

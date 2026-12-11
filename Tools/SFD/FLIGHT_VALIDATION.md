@@ -10,6 +10,53 @@ Every log is flown with `LOG_REPLAY 1` and `LOG_DISARMED 2` and replayed;
 the A/B baselines are Replays of the same log with the PR's change removed.
 
 
+## 2026-12-11: SFD-O4 log124, low flow-lane Loiter with `EK3_RNG_USE_SPD` 4 and `EK3_RNG_USE_HGT` 15
+
+Build `7cf9f97f`, boot 782, `EK3_OPTIONS` 222, RC7 on 188, and the range
+finder height settings log120's Replay pointed to: `EK3_RNG_USE_SPD` 4
+(also the AGL KF velD limit, `EK3_AGL_VD_SPD` -1) and `EK3_RNG_USE_HGT`
+15, 2.25 m of the 15 m range. One LOITER flight: armed at 88.6 s, off at
+93.6 s, landed at 158.5 s and disarmed by switch at 159.0 s. Range finder
+median 1.55 m (0.65-4.16 m on the flow lane), up to 6.7 m/s. The file is
+exactly 16 MiB but runs 7 s past the disarm. Replays exactly through
+topup6's Replay. No internal error, no failsafe, no clip, VibeZ p95 4.0
+on both IMUs, ESC.Err at most 0.08 %, current at most 21.0 A, CPU load at
+most 38 %, no log drops. A radio failsafe at 26.1 s, disarmed.
+
+- RC7 middle at 101.1 s made the flow lane primary ("EKF primary IMU1",
+  `XKF4.PI` 1, "rate set to 2020Hz"), and it flew the rest of the flight:
+  57 s, the landing included. No yaw step at the switch. No drop of its
+  position bits this time and no `XKF7.FVC` step. Its velocity against
+  GPS, the EKF 0.1 s earlier: median 0.28 m/s, p95 1.73 (the GPS lane
+  0.19 and 1.66). Loiter's position error median 0.20 m, p95 0.58. Landed
+  at most 0.04 m/s before the disarm.
+- The closest to the ground: at 133.1-135.5 s, 38-44 deg of roll and
+  28-41 deg of pitch at 4.0-4.6 m/s, the baro rose 1.9 m (0.80 to 2.71)
+  with GPS altitude level, core 1's height rose 0.38 m against a held
+  target, and Loiter descended until the range finder read 0.72 m
+  (tilt-corrected) at 136.1 s, when the throttle climbed it away. Above 4
+  m/s and at about 50 deg of tilt neither range height nor the AGL KF can
+  act.
+- Replay with the old settings (`EK3_RNG_USE_SPD` 2, `EK3_RNG_USE_HGT` 6)
+  on the same path, how much of each range finder descent of 0.25 m or
+  more in 3 s core 1 misses: 97.7-100.7 s, 0.1-3.5 m/s, 0.26 m as flown
+  against 0.62; 132.4-135.4 s, 4.2-4.4 m/s and 51 deg, 0.94 against 0.73;
+  the other five within 0.2 m of each other. Core 1's VD against GPS rms
+  0.176 against 0.178 m/s. The cost: 3 height steps on core 1 (at most
+  0.35 m) and 4 on core 0 (at most 0.49 m) as range height switches in
+  and out, at 107.3-138.7 s, against none with the old settings; Loiter's
+  target follows a reset. The in-flight yaw alignment moves with the
+  height the 1.5 m climb is measured on: core 1's at 111.2 s against
+  110.3 s, core 0's at 140.0 s against 110.3 s, and the yaws agree within
+  1.4 deg after each.
+- #35570, on from boot: Replay with `EK3_OPTIONS` 94 moves the primary
+  core alone, rms up to 0.10 deg, max 0.79 deg, velocity at most 0.012
+  m/s, the EKF3 messages the same.
+- Compass setup still not done. Core 0's in-flight yaw alignment at 140.0
+  s moved it +10.8 deg.
+- Not exercised: a re-arm, a throw. No squash audit.
+
+
 ## 2026-12-11: SFD-O4 log120, Loiter on the flow lane through the IMU switch, bit 7 from boot
 
 Build `7cf9f97f` (topup6's code, `362ecfb6`, plus notes), the first SFD-O4
@@ -120,6 +167,12 @@ radio failsafe at 17.0 s, disarmed on the bench, cleared at 22.0 s.
   CPU load at most 39 %.
 - After it: "EKF3 IMU1 vertical velocity reset at rest" once at 189.8 s
   (#34942), and core 1 restarted relative aiding at 193.6 s, disarmed.
+- #32768's latch (`disarmed_in_air`, beta `5b26b02b56`): set by the disarm
+  in the air, cleared by the land detector at rest at 197.35 s (`LDET`
+  accel stationary and descent rate low for its full count), 10.3 s after
+  the disarm; until 196.3 s the accel filter read moving. The re-arm then
+  took the ground path: `EKF_ALT_RESET`, and home to the re-arm point, 22
+  m from the first take-off.
 - The re-arm after a hard landing without a reboot that the card owed:
   armed at 214.2 s, 26 s after the impact, with no refusal, and flew 38 s
   of LOITER at 0.8-1.5 m on the range finder, the GPS lane against GPS at
@@ -130,8 +183,8 @@ radio failsafe at 17.0 s, disarmed on the bench, cleared at 22.0 s.
   compass +9.4 deg off as flown and +4.2 without the compensation.
 - #35570 by Replay with `EK3_OPTIONS` 222: core 0 alone moves, rms 0.05
   deg, max 0.45, velocity at most 0.008 m/s.
-- Not exercised: #32768's re-arm in the air; it was re-armed on the
-  ground.
+- Not exercised: #32768's re-arm in the air, as it was re-armed on the
+  ground after the latch cleared.
 
 
 ## 2026-12-08: squash audit of SFD-O4 log115 and the throw quad's log21
