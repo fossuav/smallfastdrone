@@ -10,6 +10,58 @@ Every log is flown with `LOG_REPLAY 1` and `LOG_DISARMED 2` and replayed;
 the A/B baselines are Replays of the same log with the PR's change removed.
 
 
+## 2026-12-11: squash audit of SFD-O4 logs 119, 120 and 124
+
+Which commits on top of Andy's PRs these three topup6 flights ran, and so
+may fold into the commit they fix (rule as on 11-13, 12-05 and 12-08).
+They flew the code log115 and log21 flew, so the candidates are the 12-08
+audit's unflown commits, and #32768's commits on top, as log119 is the
+first flight to disarm in the air. Evidence is Replay of the as-flown
+build (`7cf9f97f`), which reproduces the flown cores to 3e-8 m/s, with
+one commit reverted at the tip, or by hand where the revert conflicts;
+"acted" means a re-run core's XKF1, XKF2, XKF3, XKF4, XKF5 or XKFA, or an
+EKF3 message, differs. #35621's Replay on the same logs moves the yaw up
+to 11 deg, so the comparison sees a change. Vehicle code is judged from
+the logs' `RFRN` and `EV`. Hashes are the flown beta's, the PR branches'
+where they differ in brackets, as the PRs were rebased on 12-10.
+
+| PR | Acted on these logs | Fold |
+|---|---|---|
+| #32768 | reporting landed only once a mid-air disarm is over (`8dc30d2125`, PR `a385b18c05`): after log119's disarm at 4.9 m (187.0 s) `LAND_COMPLETE` is logged at once, but `RFRN`'s landed flag stays clear until the latch clears at rest at 197.35 s, and again for 1 s after the final switch disarm at 257.1 s, which came before the land detector's complete. Its other half, ending the latch when a vehicle re-armed in the air lifts off, did not run: the re-arm came on the ground after the latch had cleared | none: half flown, so it stays on top as `fffcc4ed7e` did on 11-13; folding it into `761df9cabd` with its test into `945921b56b` is Andy's call, and #32768 is under maintainer review |
+| #35312 | the landed hold (`fef7593d00`, PR `5de4575f24`), the PR's own change, by hand (`false` in its condition), at each arming: core 1 only, up to 0.29 m/s, 1.6 m, 1.6 deg and 0.30 m of AGL KF height. Against GPS, log120's first 5 s after arming p95 0.22 m/s with it against 0.33, log124's 15-40 s 0.1 m/s worse, log119 within 0.02. None of the three lift-offs was the case it protects | none: already flown (beta3), and its fix on top (`c96faac392`, PR `8f525db2ab`, the range at the sensor) made no difference |
+
+Ran with no difference, so not flown by these flights: #33585's range
+finder height holds (`8eabbdac5e`, `29e46da802`); #34380's flat ground as
+range finder height ends (`34c611edf3`); #34292's airborne range hold
+(`a8bfc00086`); #34942's rest re-check (`7104ca7673`), 2 m clip
+(`2f1c3f6e07`), static yaw commits (`279654e292`, `bb48056255`), Z gyro
+bias across the EKF's own reset (`121f02ca9b`) and armed height check
+(`644ad9388d`), though log119's fall raised "vertical velocity reset at
+rest"; #35312's range at the sensor (`c96faac392`); #32768's datum reset
+reported by any core (`7081aa2643`); #35471 (`24e9c78bf4`); #35147's
+tilt-withheld time (`c55516064a`); #33484's steady range copy
+(`491b31c119`) and, by hand, its new range reading (`fe9edfec10`), though
+log120 deferred a recovery on a range step; #35307's deferral reasons,
+height switch deferral and range height restart (`246fdf19cf`,
+`4b70ef4e80`, `9a428f6ade`).
+
+Not run: #33585's flat ground under range finder height (`893f15a029`;
+`EK3_SRCn_POSZ` is 1 on all three); #35307's recovery without the AGL KF
+(`566e3c358c`, `1b98925695`; `EK3_OPTIONS` bit 3 set); #35147's set waits
+(`604f20787b`, `9afb410a8b`; the set starts only when relative aiding
+starts off the ground, and it started at boot and once after log119's
+fall, disarmed); #32768's end of the latch after a re-arm, home kept over
+a re-arm and datum reset refused while moving vertically (`10de363b85`,
+`fb8ed22eca`, `85e08ca972`; no re-arm in the air) and its watchdog boot
+(`9e3f05cf0f`). #34380's flow height limit under range finder height
+(`01f20e73d1`) leaves the Replay binary unchanged, and #34380 no longer
+carries it since the 12-10 rework removed the limit.
+
+Nothing folds from these flights. What would move the rest: a re-arm in
+the air (#32768), relative aiding started in the air (#35147), and a
+lockout reset carried out rather than deferred (#33484, #35307).
+
+
 ## 2026-12-11: SFD-O4 log124, low flow-lane Loiter with `EK3_RNG_USE_SPD` 4 and `EK3_RNG_USE_HGT` 15
 
 Build `7cf9f97f`, boot 782, `EK3_OPTIONS` 222, RC7 on 188, and the range
@@ -54,7 +106,8 @@ most 38 %, no log drops. A radio failsafe at 26.1 s, disarmed.
   m/s, the EKF3 messages the same.
 - Compass setup still not done. Core 0's in-flight yaw alignment at 140.0
   s moved it +10.8 deg.
-- Not exercised: a re-arm, a throw. No squash audit.
+- Not exercised: a re-arm, a throw. Squash audit: the 2026-12-11 entry
+  above; nothing folds.
 
 
 ## 2026-12-11: SFD-O4 log120, Loiter on the flow lane through the IMU switch, bit 7 from boot
@@ -146,8 +199,8 @@ at most 39 %, no log drops.
   compensation.
 - Card settings in place: `FLOW_ALT_MIN` 0.15 (`RNGFND1_GNDCLR` 0),
   `EK3_FLOW_MAX` 4.0, `LOIT_OPTIONS` 1.
-- Not exercised: a re-arm in the air (#32768), a throw. No squash audit
-  yet for logs 119 and 120.
+- Not exercised: a re-arm in the air (#32768), a throw. Squash audit of
+  logs 119 and 120: the 2026-12-11 entry above; nothing folds.
 
 
 ## 2026-12-11: SFD-O4 log119, a disarm at 4.9 m and a re-arm without a reboot
