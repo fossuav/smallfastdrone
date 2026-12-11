@@ -26,6 +26,9 @@ bit-identical on every cached log.
 which is `d3425c87` plus notes): a GPS acro without its setup below. It
 flew topup6 once the same way (log115, 2026-12-08, build `f5dcbedb`), with
 bit 7 clear; a Replay of it with bit 7 set is in `FLIGHT_VALIDATION.md`.
+It flew topup6 again on 2026-12-11 (logs 119 and 120, build `7cf9f97f`,
+the same code): two GPS Loiters with bit 7 clear, then a Loiter with bit 7
+set from boot and the flow lane primary for 148 s through the IMU switch.
 Before that it flew beta3 (logs 110-113, build `b9b81e77`). The throw
 quad flew topup6 once (log21, 2026-12-08): a GPS Loiter with bit 7 on and
 the `RCx_OPTION` 188 switch, no throw. No other airframe has flown 4.7.3:
@@ -127,7 +130,8 @@ the ground, it does the same thing twice, or an internal error appears.
 - "EKF3 IMUn flow recovery deferred, range stale", "restarted" or "step".
 - "EKF3 IMUn vertical velocity reset at rest" or an arm refused on "EKF3[n]
   height error". After a hard landing, leave it still for 1 s before
-  re-arming. A re-arm after a hard landing without a reboot is still owed.
+  re-arming. SFD-O4's log119 re-armed without a reboot 26 s after a fall
+  from 4.9 m and flew normally (`FLIGHT_VALIDATION.md`, 2026-12-11).
 - "PreArm: Internal errors" after a take-off (#34678), especially in ACRO or
   STABILIZE.
 - "ground mag anomaly, yaw re-aligned", and the height it came at. On log96
@@ -143,7 +147,19 @@ Settings as flown on logs 89-90: `LOIT_DRAG_COEF` 0.3, `LOIT_OPTIONS` 1,
 4.0 since log112: at 7.4 Loiter flew the flow past the EKF's fixed 4.2
 rad/s input limit and raised two EKF failsafes on log111.
 
-F1 to F4 and a re-arm without a reboot are flown on the flow lane (log112).
+F1 to F4 and a re-arm without a reboot are flown on the flow lane (log112),
+and F3 and F4 again on log120, through the IMU switch. `DISARM_DELAY` is 0,
+so F3 ends with the switch, not an auto-disarm.
+
+**Height near the ground on the flow lane.** On log120 Loiter on the flow
+lane flew SFD-O4 down to 3 cm and then 19 cm in two hard low passes. Above
+2 m/s (`EK3_RNG_USE_SPD`) or 0.9 m (`EK3_RNG_USE_HGT` 6 of 15 m) the flow
+lane's height is the baro's, which read 1-2 m wrong there; the GPS lane
+has GPS vertical velocity. In Replay `EK3_RNG_USE_SPD` 4 with
+`EK3_RNG_USE_HGT` 15 sees both descents (`FLIGHT_VALIDATION.md`,
+2026-12-11). Until a setting is chosen, keep hard manoeuvres on the flow
+lane above 2 m.
+
 Next: recalibrate the compass, then set `COMPASS_MOT_X/Y/Z` to -0.69, 0.04,
 0.23 (`COMPASS_MOTCT` stays 2), the values fitted from 18 flights, and
 `EK3_HGT_I_GATE` back to its default of 500 from 1000 (`FLIGHT_VALIDATION.md`,
@@ -155,13 +171,17 @@ with the compensation taken out (`FLIGHT_VALIDATION.md`, 2026-12-05). log115
 (12-08) flew it again with none of this set: 90 mG at 25-40 A as flown,
 10-19 mG without the compensation, and the flow lane's yaw walked 21 deg in
 the acro for a reason not yet found (`FLIGHT_VALIDATION.md`, 2026-12-08).
+Logs 119 and 120 (12-11) flew with none of it set either: as flown the
+heading is 9.6 deg off at 5-10 A and 12.9 at 10-15 A, 4.9 and 5.8 without
+the compensation, and each take-off's in-flight yaw alignment moved the
+yaw 5-8 deg.
 
 From beta4 (refresh3) a source set switch no longer moves the lane: with
 `EK3_SRC_OPTIONS` 8 each core runs its own set, and #34456 now refuses a
 selection there (the switch reports it failed). Pick the lane with #35366's
-switch instead: set the switch that used to select the source set (RC7,
-still 90 on log114, where both of its selections were refused) to
-`RCx_OPTION` 188. Since topup4 its positions name IMUs: low, middle and high
+switch instead: RC7, which used to select the source set, is `RCx_OPTION`
+188 since the end of log119, and log120 flew its low and middle positions
+in the air. Since topup4 its positions name IMUs: low, middle and high
 make primary the core on IMU0, IMU1 and IMU2. With `EK3_IMU_MASK` at its
 default of 3 that is core 0, core 1, and refused, as on beta4 to topup3;
 only the messages changed, to "EKF primary IMU0", "EKF primary IMU1" and
@@ -206,7 +226,9 @@ only the messages changed, to "EKF primary IMU0", "EKF primary IMU1" and
 
 **F5, notch filtered attitude.** The throw quad flew bit 7 for a whole
 Loiter with lane switches (log21, `FLIGHT_VALIDATION.md` 2026-12-08); this
-is SFD-O4's turn, switching it on in the air. No logging change is needed:
+is SFD-O4's turn, switching it on in the air. SFD-O4 has carried 222
+since the end of log119 and flew log120 with it from boot, so set 94
+before take-off. No logging change is needed:
 with `LOG_REPLAY` 1 every log carries the raw and notched delta angles
 (`RISI`), whose integrals give the attitude noise above 30 Hz with and
 without the option, and on log21 `ANG` above 30 Hz was not set by that
