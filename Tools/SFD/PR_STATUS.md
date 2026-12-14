@@ -25,6 +25,43 @@ the round was never triaged.
 
 ---
 
+## 2026-12-14: rebase scan; #32232 and #33366 rebased and pushed
+
+Scan of the 57 open manifest PRs against master `a74db4b1e6` (GitHub
+mergeable plus `git merge-tree`). Only #32232 (rishabsingh3003) and #33366
+(robertlong13) conflicted, both known since 12-08. Stacks checked by
+patch-id: none carries a commit master has, and every stacked PR carries
+its base PR's current patches (#34630's copy of #34543's lane status
+commit differs only in context, from #33484 under it). 38 open PRs of ours
+outside the manifest conflict; left alone.
+
+Both rebuilt by cherry-pick in `../pr-rebase-1214`, rerere off, and pushed
+as maintainer edits at Andy's word, leases pinned to the old heads:
+
+| PR | old head | new head (commits) | resolution |
+|----|----|----|----|
+| #32232 | `158e8386a3` | `12facc9889` (14) | test list union beside EK3_PerCoreLogging(Gated); the rename commit also renames the `takeOffDetected` #35077 added to `FuseOptFlow()` (the beta's line) |
+| #33366 | `5c87069c35` | `a6d8b8cc06` (7) | master's #34070 guard in `takeoff_check()`; TKOFF_CPU_AVG/PEAK and `takeoff_load_*` moved out of the HAL_WITH_ESC_TELEM block to `FRAME_CONFIG != HELI_FRAME && AP_CPU_IDLE_STATS_ENABLED`, indices 60/61 unchanged |
+
+Checks:
+
+- Each tree equals master merged with the old head apart from the
+  resolutions above.
+- #32232: every commit builds (SITL copter); plane and Replay at the head.
+  Pass: EKF3RangeFinderOnGround, OpticalFlowFocusAlt,
+  EK3YawAlignEachTakeoff, OpticalFlow, RangeFinder.
+- #33366: SITL copter and heli, CubeOrange, and CubeOrange with
+  HAL_WITH_ESC_TELEM 0 build at the head; with the PR's old guards the
+  last fails on `takeoff_cpu_avg_max`. TakeoffCheck passes. Commits 4-6
+  do not build on CubeOrange (`get_system_load()` leaves AP_HAL::Util
+  before ChibiOS and Copter stop using it); range-diff shows them
+  unchanged, so as on the old base.
+- check_branch_conventions passes on both, flake8 on #32232.
+
+Comments drafted for both, not posted. REFRESH_NOTES: a recipe for
+#33366 against 4.7 (no #34070), and the rename fixup no longer needed for
+#35077's line.
+
 ## 2026-12-10: #35599 merged; flow stack restacked, five conflicts rebased, pushed
 
 rmackay9's #35599 (SIM_FLOW_QUAL, our two commits patch-identical plus his

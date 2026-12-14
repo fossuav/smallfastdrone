@@ -2879,6 +2879,8 @@ AltHold guard on 4.7`, `Copter: keep the shipped ParametersG2 indices`,
   `flowFuseTimeAxis_ms` stays inside its guard (refresh11).
 - **takeOffDetected -> movedSinceArming** - #32232 renamed it; PR heads written
   before that still use the old name (#34292's and #35312's heads do).
+  #35077's FLOW_ALT_MIN line in `FuseOptFlow()` needs nothing: since the
+  2026-12-14 rebase (`12facc9889`) #32232's rename commit renames it.
 - **Pmut -> P in AP_NavEKF3** - master writes the covariance through `Pmut`;
   the 4.7 stack writes `P`. #35312's landed variance hold uses `Pmut[4][4]`
   and `Pmut[5][5]`; on the beta they are `P[4][4]` and `P[5][5]`.
@@ -3641,6 +3643,15 @@ EK3HardLandingRearm`, register it after `EK3_AccelBiasZeroVelOptFlow`
 (tests1c here, tests1e on master), then `fix_takeoff_kwargs.py` for its two
 `altitude_min=` calls. The added lines then match the PR's apart from those
 keywords. The EKF3 commits apply clean.
+
+**#33366's takeoff check against 4.7** (ArduCopter/takeoff_check.cpp,
+Parameters.cpp, Parameters.h): its 2026-12-14 head (`a6d8b8cc06`) is rebased
+onto master's #34070, which runs `takeoff_check()` without ESC telemetry; 4.7
+lacks #34070. Keep 4.7's `#if HAL_WITH_ESC_TELEM && FRAME_CONFIG !=
+HELI_FRAME` at the top of `takeoff_check()` with the PR's body under it, and
+the PR's own `FRAME_CONFIG != HELI_FRAME && AP_CPU_IDLE_STATS_ENABLED` guards
+on TKOFF_CPU_AVG/PEAK and the `takeoff_load_*` state. Indices stay 41/42
+("Parameter indices"). Drop this once 4.7 carries #34070.
 
 **Targeted top-up** (one or two PRs moved, branch otherwise current): land the
 old-head-to-new-head delta on the tip via a `git commit-tree` of the new tree
