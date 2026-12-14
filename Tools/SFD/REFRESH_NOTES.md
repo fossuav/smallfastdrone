@@ -1913,6 +1913,15 @@ annotation 1.1 s off the event it pointed at.
 
 ## Next refresh
 
+### Where it runs
+
+The next refresh builds the beta in the private SFD repository, not in
+public (`CLAUDE_local.md`, "Repositories"). On 2026-12-14 the private
+repository's beta was still `0bc033ca60`, an ancestor of this
+checkout's, which has every `Tools/SFD` record and `CLAUDE_local.md`
+commit since on top. Fast-forward the private beta to this checkout's
+before the refresh, or step 15 restores stale records.
+
 ### Promoting
 
 `refresh.sh promote SmallFastDrone-4.7-beta SmallFastDrone-4.7-refreshN`
