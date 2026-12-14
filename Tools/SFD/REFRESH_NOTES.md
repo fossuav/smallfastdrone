@@ -1980,7 +1980,9 @@ Tests pass:
 
 After:
 
-15. Restore `Tools/SFD/` from the previous branch. The base carries the SFD
+15. Restore `Tools/SFD/` and `CLAUDE_local.md` from the previous branch
+    (4.7.3 refresh4 dropped `CLAUDE_local.md`, and every beta after it
+    lacked it until 2026-12-14). The base carries the SFD
     `README.md` with only what the base has; add a `README:` commit on top
     that brings in the previous branch's entries for the prs.txt PRs, in
     their sections, and its Upstreaming Order, keeping the base's text
