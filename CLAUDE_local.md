@@ -32,9 +32,16 @@ has the full rules; the short form:
 
 ## Repositories
 
-- In this checkout `origin` is fossuav/smallfastdrone, which is public.
-  Whatever is committed to a branch that goes there is published with
-  it, so it meets the public archive's rules above.
+- The betas, the base and copies of the releases are maintained in the
+  private SFD repository, and refreshes and topups are done there; the
+  next refresh builds the beta there. fossuav/smallfastdrone is public
+  and gets releases only.
+- The primary beta checkout (`../smallfastdrone-beta`) still has the
+  public repo as `origin`. Do not push a beta, or `Tools/SFD` records, to
+  it.
+- A release is cut from the beta with `Tools/SFD` and this file removed,
+  but the beta's history goes to public with it. So nothing committed to
+  a beta names anything only the private repository holds.
 
 ## Standing rules
 
