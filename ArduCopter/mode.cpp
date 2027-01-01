@@ -894,6 +894,12 @@ float Mode::get_pilot_desired_throttle() const
         throttle_in = 0.5f + ((float)(throttle_control-mid_stick)) * 0.5f / (float)(1000-mid_stick);
     }
 
+    // Acro applies throttle expo around mid-stick (hover); other modes return 0 and are unchanged
+    const float stick_expo = get_pilot_throttle_expo();
+    if (!is_zero(stick_expo)) {
+        throttle_in = 0.5f + 0.5f * expo_curve(constrain_float(stick_expo, 0.0f, 1.0f), 2.0f * (throttle_in - 0.5f));
+    }
+
     const float thr_mid = throttle_hover();
     const float expo = constrain_float(-(thr_mid-0.5f)/0.375f, -0.5f, 1.0f);
     // calculate the output throttle using the given expo function

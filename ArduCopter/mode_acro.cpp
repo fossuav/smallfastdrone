@@ -105,6 +105,11 @@ float ModeAcro::throttle_hover() const
     return Mode::throttle_hover();
 }
 
+float ModeAcro::get_pilot_throttle_expo() const
+{
+    return g2.acro_thr_expo;
+}
+
 // return desired angular rates (radians/second) created from pilot inputs
 void ModeAcro::get_pilot_desired_rates_rads(float &roll_out_rads, float &pitch_out_rads, float &yaw_out_rads)
 {

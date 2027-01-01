@@ -1228,6 +1228,15 @@ const AP_Param::GroupInfo ParametersG2::var_info2[] = {
     AP_GROUPINFO("TUNE2", 13, ParametersG2, rc_tuning2_param, 0),
 #endif  // AP_RC_TRANSMITTER_TUNING_ENABLED
 
+#if MODE_ACRO_ENABLED
+    // @Param: ACRO_THR_EXPO
+    // @DisplayName: Acro Throttle Expo
+    // @Description: Throttle expo applied only in Acro mode on multicopters. Flattens throttle response around mid-stick, which maps to hover with the default throttle curve, for finer height control. No effect in other modes or on traditional helicopters. 0 disables.
+    // @Range: 0 1
+    // @User: Advanced
+    AP_GROUPINFO("ACRO_THR_EXPO", 14, ParametersG2, acro_thr_expo, 0),
+#endif
+
     // ID 62 is reserved for the AP_SUBGROUPEXTENSION
 
     AP_GROUPEND
