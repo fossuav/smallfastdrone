@@ -247,6 +247,9 @@ protected:
     // return expected input throttle setting to hover:
     virtual float throttle_hover() const;
 
+    // pilot throttle expo applied in get_pilot_desired_throttle (0 = none, overridden by Acro)
+    virtual float get_pilot_throttle_expo() const { return 0.0f; }
+
     // Alt_Hold based flight mode states used in Alt_Hold, Loiter, and Sport
     enum class AltHoldModeState {
         MotorStopped,
@@ -450,6 +453,7 @@ protected:
     void get_pilot_desired_rates_rads(float &roll_out_rads, float &pitch_out_rads, float &yaw_out_rads);
 
     float throttle_hover() const override;
+    float get_pilot_throttle_expo() const override;
 
 private:
     bool disable_air_mode_reset;

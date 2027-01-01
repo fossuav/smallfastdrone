@@ -545,6 +545,7 @@ public:
 
 #if MODE_ACRO_ENABLED
     AP_Float acro_thr_mid;
+    AP_Float acro_thr_expo;
 #endif
 
     // frame class
